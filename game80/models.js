@@ -116,6 +116,7 @@ export function landscape(p){
       }
     }
     for(let i=0;i<4;i++){
+      if(s<0&&i>0)continue;
       const z=1.19-i*6.1,x=s*(1.56+i*.76);
       const lantern=group(p,x,0,z);
       lantern.scale.setScalar(i===0?.88:1.12);

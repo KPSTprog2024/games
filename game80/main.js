@@ -1,15 +1,16 @@
 import * as T from './vendor/three.module.min.js';
 import {sceneSky,random,clamp,ease,glow} from './sky.js';
-import {group,sheep,landscape,wall,shadow} from './models.js';
+import {group,sheep,landscape,wall,shadow} from './models.js?v=2';
 import {makeFlock} from './flock.js';
-import {weather,soundTrack} from './effects.js';
+import {restingHorse} from './horse.js';
+import {weather,soundTrack,HIT,LEAD,velocity} from './effects.js?v=2';
 
 const $=id=>document.getElementById(id),stage=$('stage'),play=$('play'),sound=$('sound');
 const sky=$('sky').getContext('2d'),fx=$('lights').getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const score=soundTrack(),r=random(2027),pi=Math.PI;
 const mix=(a,b,t)=>a+(b-a)*t;
-let w,h,W,H,S,night,day,dawn,renderer,camera,scene,run,final,hero,gate,lamps,sh,ground,
+let w,h,W,H,S,night,day,dawn,renderer,camera,scene,run,final,hero,horse,gate,lamps,sh,ground,
   herd,splinters,tail,sun,seed=1,flat=false,playing=false,elapsed=-1,time=0;
 function init(){
   renderer=new T.WebGLRenderer({canvas:$('world'),alpha:true,antialias:true,powerPreference:'high-performance'});
@@ -19,7 +20,7 @@ function init(){
   sun=new T.DirectionalLight(0xffdda1,2.05);sun.position.set(-4,7,4);scene.add(sun);
   const rim=new T.DirectionalLight(0xffce8a,2.5);rim.position.set(2,3,-4);scene.add(rim);
   run=group(scene);final=group(scene);
-  ground=new T.Mesh(new T.PlaneGeometry(180,48),new T.ShaderMaterial({
+  ground=new T.Mesh(new T.PlaneGeometry(180,76),new T.ShaderMaterial({
     
     vertexShader:`varying vec3 p;
       void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -32,11 +33,11 @@ function init(){
         vec3 snow=mix(vec3(.48,.63,.80),vec3(.20,.365,.604),depth);
         snow+=path*vec3(.25,.241,.191)+.012*sin(p.x*1.9+p.z*.91);
         snow+=vec3(.69,.37,.068)*light+(grain-.5)*.047;
-        gl_FragColor=vec4(snow,1.);
+        gl_FragColor=vec4(mix(vec3(.58,.776,.886),snow,smoothstep(-60.,-26.,p.z)),1.);
       }`
   }));
-  ground.rotation.x=-pi/2;ground.position.z=-12;run.add(ground);
-  lamps=landscape(run);gate=wall(run);hero=sheep(scene);sh=shadow(run,0,1.64,2.83);
+  ground.rotation.x=-pi/2;ground.position.z=-26;run.add(ground);
+  lamps=landscape(run);gate=wall(run);hero=sheep(scene);horse=restingHorse(run);sh=shadow(run,0,1.64,2.83);
   herd=makeFlock(final);
   const shards=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.32,metalness:.23}),gate.bricks.length*8);
   shards.frustumCulled=false;scene.add(shards);
@@ -47,14 +48,14 @@ function init(){
   });
   const tmp=new T.Object3D();
   splinters=t=>{
-    shards.visible=t>=1.54&&t<2.95;
+    shards.visible=t>=HIT&&t<2.95;
     if(!shards.visible)return;
     pieces.forEach(({b,dir,a},i)=>{
-      const u=t-1.54-b.userData.rad*.042,f=Math.max(0,u)*(.35+ease(0,.64,u)*.8);
-      tmp.position.copy(gate.g.position).add(b.position).addScaledVector(dir,f);
+      const u=t-HIT-b.userData.rad*.042,f=Math.max(0,u)*(.26+ease(.08,.58,u)*1.84);
+      tmp.position.copy(gate.g.position).addScaledVector(b.position,gate.g.scale.x).addScaledVector(dir,f);
       tmp.position.y-=4.4*f*f;
       tmp.rotation.set(a+f*6,a*2-f*11,f*15);
-      const s=u<0?0:(1-ease(.32,1.14,u))*(.085+.019*a);
+      const s=u<0?0:(1-ease(.32,1.14,u))*(.127+.023*a);
       tmp.scale.set(s,s*.8,s*.55);tmp.updateMatrix();shards.setMatrixAt(i,tmp.matrix);
     });
     shards.instanceMatrix.needsUpdate=true;
@@ -71,9 +72,11 @@ function resize(){
   night=sceneSky(W,H,false);day=sceneSky(W,H,true);dawn=sceneSky(W,H,true,0);
   if(!flat){
     renderer.setSize(W,H,false);camera.aspect=W/H;
+    horse.root.scale.setScalar(.91);horse.root.position.x=-Math.min(2.52,4.36*Math.max(.45,camera.aspect));
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(.445*Math.max(1,.45/camera.aspect)));
     camera.updateProjectionMatrix();
-    gate.g.scale.setScalar(Math.min(1.05,Math.max(.88,camera.aspect/.49)));
+    gate.g.position.z=-14;
+    gate.g.scale.setScalar(24/14*Math.min(1.05,Math.max(.88,camera.aspect/.49)));
   }
 }
 const spot=new T.Vector3(),obj=new T.Object3D();
@@ -81,40 +84,67 @@ function project(pt){
   const p=spot.copy(pt).project(camera);
   return [p.x*S/2,(1-p.y)*500,p.z<1&&p.z>-1];
 }
+// t = 0 is take-off. The final few metres take only a fraction of a second.
 function flight(t){
-  const f=clamp((t-.28)/1.26),g=Math.max(0,t-1.54);
-  return [0, .919+3.80*f+Math.sin(pi*f)*.88+g*(3+g*4), 1.64-5.64*f*f-6.2*g];
+  const f=clamp(t/HIT), g=Math.max(0,t-HIT);
+  const q=.23*f+.77*f**3;
+  return [.39*Math.sin(2*pi*f)*Math.sin(pi*f),
+    .919+4.91*(.55*f+.45*q)+.59*Math.sin(pi*f)+g*(1.75+5.35*g),
+    1.64-14.7*q-g*(2.75+7.8*g)];
 }
 function intro(t){
-  const f=ease(.23,1.74,t), through=ease(1.59,2.96,t);
+  const wind=ease(-LEAD,-.09,t), squat=ease(-.48,-.07,t)-ease(-.07,.076,t);
+  const f=clamp(t/HIT), up=ease(0,.57,t),rush=ease(.37,HIT,t);
+  const u=Math.max(0,t-HIT),slow=ease(0,.16,u),through=ease(.14,1.46,u);
+  const crush=ease(-.012,.035,t-HIT)-ease(.035,.19,u);
   const [x,y,z]=flight(t);
-  const squat=ease(.01,.2,t)-ease(.2,.32,t);
-  hero.root.position.set(x,y-.202*squat,z);
-  hero.root.scale.set(1+.14*squat,1-.22*squat,1+.14*squat);
-  hero.root.scale.multiplyScalar(1-.36*ease(.29,.91,t));
-  hero.root.rotation.set(-2*pi*ease(.49,1.42,t)-2*pi*ease(1.62,2.65,t),
-    -.28+Math.sin(time*.91)*.079+(pi+.28)*ease(.06,.68,t),-.12*Math.sin(pi*f));
-  sh.material.opacity=1-ease(.3,.82,t);
-  gate.g.position.y=4.72+.048*Math.sin(time*1.6)*(1-f);
-  gate.bricks.forEach(b=>b.visible=t<1.54+.042*b.userData.rad);
-  // Track the leap before pushing through the hole in the wall.
-  camera.position.set(.82*Math.sin(f*pi),3.15+.55*f+through*2.4,10-8.56*f-through*9);
-  camera.lookAt(0,mix(2.35,4.44,f)+through*8,camera.position.z-mix(10,4.6,f));
-  camera.rotateZ(.062*Math.sin(pi*f));
+  horse.animate(time,ease(-LEAD,-.67,t)-ease(-.67,-.46,t));
+  hero.root.position.set(x,y-.267*squat,z);
+  const size=1-.407*up+.117*rush;
+  hero.root.scale.set(size*(1+.15*squat+.23*crush),size*(1-.29*squat+.17*crush),size*(1-.27*crush));
+  const turn=ease(-LEAD,-.29,t);
+  hero.root.rotation.set(.18*squat-.34*up+.24*rush-2*pi*ease(.13,1.13,u),
+    (-.28+Math.sin(time*.91)*.079)*(1-turn)+pi*turn+.14*Math.sin(pi*2*f),
+    -.17*Math.sin(pi*2*f));
+  sh.material.opacity=1-ease(0,.32,t);
+  gate.g.position.y=5.83+.08*Math.sin(time*1.6)*(1-wind);
+  gate.bricks.forEach(b=>b.visible=t<HIT+.042*b.userData.rad);
+
+  // Drop just behind one shoulder, widen on release, then close the gap.
+  const lens=1-.018*wind+.295*up+.18*rush-.41*slow-.047*through;
+  camera.zoom=1/lens;
+  camera.updateProjectionMatrix();
+  const dx=1.02*wind-1.81*ease(.07,1.08,t)+.79*ease(1.08,HIT,t);
+  const dist=8.36-2.28*wind+1.46*up-3.28*rush+.44*slow;
+  const recoil=Math.sin(68*u)*Math.exp(-11*u);
+  camera.position.set(x+dx+.106*recoil,
+    mix(3.15,1.32,wind)+(y-.919)*(.87*up)*(1-through)+through*7.83+.093*recoil,
+    z+dist+6.48*u*u);
+  const aimX=x+dx*.245;
+  const aimY=mix(2.48,y+.56+.18*squat-.32*up-.04*rush,wind);
+  camera.lookAt(aimX,aimY,z);
+  // The lens lags behind the airborne sheep as it clears the wall.
+  camera.rotateX(-Math.atan((.34*ease(.13,1.24,u)+.49*ease(1.47,2.14,u))*
+    2*Math.tan(camera.fov*pi/360)*lens));
+  camera.rotateZ(-.083*wind+.2*ease(.03,.96,t)-.117*rush+.019*recoil);
   camera.updateMatrixWorld();
-  tail.visible=t>.28&&t<2.78;
+  tail.visible=t>0&&t<2.64;
   if(tail.visible) {
     for(let i=0;i<tail.count;i++){
       const j=i/tail.count;
-      const [x,y,z]=flight(t-j*.49);
-      obj.position.set(x+Math.sin(i*11.27)*(.25+j*.41),y+Math.cos(i*11.27)*(.25+j*.41),z+.16);
-      obj.scale.setScalar((1-j)*.046);
+      const [tx,ty,tz]=flight(t-j*(.24+.12*rush));
+      const a=i*2.4+time*5;
+      const d=.14+j*.49;
+      obj.position.set(tx+Math.sin(a)*d,ty+Math.cos(a)*d,tz+.32);
+      const gap=camera.position.z-obj.position.z;
+      obj.scale.setScalar((1-j)*.025*ease(.98,3.7,gap)*(1-ease(2.31,2.64,t)));
       obj.updateMatrix();tail.setMatrixAt(i,obj.matrix);
     }
     tail.instanceMatrix.needsUpdate=true;
-    const [u,v,ok]=project(hero.root.position);
-    if(ok)glow(fx,u,v,134,'#ffbd3680');
+    const [a,b,ok]=project(hero.root.position);
+    if(ok)glow(fx,a,b,134,'#ffbd3648');
   }
+  if(!reduced.matches)velocity(fx,S,t,project(hero.root.position),project(gate.g.position));
   fx.globalCompositeOperation='lighter';
   for(const l of lamps){
     const [x,y,ok]=project(l);
@@ -123,6 +153,7 @@ function intro(t){
   fx.globalCompositeOperation='source-over';
 }
 function finish(t){
+  if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
   const {x,z}=herd.last;
   const pull=ease(4.65,6.55,t),fall=clamp((t-3.77)/.57);
   const bounce=Math.max(0,t-4.34);
@@ -160,10 +191,10 @@ function finish(t){
 }
 
 function render(){
-  const t=elapsed;
+  const t=elapsed-LEAD;
   sky.globalAlpha=1;
   if(t<3.77){
-    const pan=ease(1.34,2.88,t)*.405;
+    const pan=.084*ease(-LEAD,-.08,t)-.03*ease(0,.42,t)+.115*ease(.69,1.57,t)+.27*ease(1.83,2.86,t);
     sky.drawImage(night,0,H*pan);
     if(pan>0){
       const g=sky.createLinearGradient(0,0,0,H*pan);
@@ -201,7 +232,7 @@ function complete(){
 function start(){
   if(playing)return;
   if(flat||reduced.matches){
-    elapsed=7;complete();render();play.hidden=true;return;
+    elapsed=7+LEAD;complete();render();play.hidden=true;return;
   }
   elapsed=0;playing=true;last=0;seed++;
   stage.className='playing';play.disabled=true;
@@ -223,7 +254,7 @@ function frame(now){
   if(reduced.matches||flat)return;
   time+=delta;
   if(elapsed>=0)elapsed+=delta;
-  if(playing&&elapsed>=6.55)complete();
+  if(playing&&elapsed>=6.55+LEAD)complete();
   render();
 }
 function fallback(){
