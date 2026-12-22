@@ -1,4 +1,5 @@
 import {random,clamp,glow,ease} from './sky.js';
+export const LEAD=.82, HIT=1.54;
 const tau=Math.PI*2,r=random(505);
 const flakes=Array.from({length:190},()=>[r(),r(),r()*1.8+.5,r()*6]);
 const rays=Array.from({length:188},(_,i)=>{
@@ -30,9 +31,68 @@ export function firework(c,x,y,age,radius,color,seed) {
   }
   c.restore();
 }
+// Sparks converge on the crouching sheep. After release the vanishing point
+// shifts to the centre tile and each streak accelerates out past the camera.
+export function velocity(c,w,t,focus,goal){
+  if(t<=-LEAD||t>HIT+.55)return;
+  c.save();c.globalCompositeOperation='lighter';
+  if(t<1.31){
+    const charge=ease(-.7,0,t)*(1-ease(.79,1.31,t));
+    c.globalAlpha=.86*charge;
+    glow(c,goal[0],goal[1],61,'#ffb02e');
+    c.globalAlpha=1;
+  }
+  if(t<.17){
+    const a=ease(-LEAD,-.02,t);
+    c.translate(focus[0],focus[1]);
+    c.globalAlpha=a*(1-ease(0,.17,t));
+    glow(c,0,90,170,'#ffb228a0');
+    c.lineWidth=1.8;c.strokeStyle='#ffdf85';
+    c.beginPath();c.ellipse(0,130,240-84*a,40-20*a,0,0,tau);c.stroke();
+    c.fillStyle='#ffe169';
+    for(const [x,y,s,k] of rays.slice(0,91)){
+      const d=217+(1-a)*154+27*Math.cos(21*s+9*a);
+      c.fillRect(x*d,y*d,2+k*2,2+k*2);
+    }
+    c.restore();return;
+  }
+  if(t<HIT){
+    const f=t/HIT,force=f*f*f;
+    c.translate(goal[0],goal[1]);
+    for(const [x,y,s,k] of rays){
+      const phase=(s+f*.58+force*1.48)%1;
+      const depth=145+phase*phase*730;
+      const length=(.05+force*.46)*depth;
+      const scale=1/Math.hypot(x,y);
+      const u=x*scale,v=y*scale;
+      c.globalAlpha=(.14+force*.61)*Math.sin(phase*Math.PI)*k;
+      c.strokeStyle=k<.77?'#c8f4ff':'#ffdc86';
+      c.lineWidth=.47+k*1.72;
+      c.beginPath();c.moveTo(u*depth,v*depth);c.lineTo(u*(depth+length),v*(depth+length));c.stroke();
+    }
+  }else{
+    const a=(t-HIT)/.55;
+    c.translate(0,535);c.globalAlpha=1-a;
+    const d=100+Math.pow(a,.74)*650;
+    c.strokeStyle='#ffe5a0';
+    for(const q of [1,.78]){
+      c.lineWidth=q===1?6:1.6;
+      c.beginPath();c.arc(0,0,d*q,0,tau);c.stroke();
+    }
+    for(const [x,y,s,k] of rays){
+      const m=d*(1+s);
+      c.strokeStyle=k<.3?'#ff6c3e':'#ffdb76';
+      c.lineWidth=1+k*2;c.beginPath();
+      c.moveTo(x*m,y*m);c.lineTo(x*(m+92*s),y*(m+92*s));c.stroke();
+    }
+    glow(c,0,0,Math.min(w,490),'#ffac3e8a');
+  }
+  c.restore();
+}
+
 export function weather(c,w,t,time,seed){
   c.save(); c.globalCompositeOperation='lighter';
-  const speed=ease(.22,1.5,t)*(1-ease(1.5,2,t));
+  const speed=(.31*ease(0,.22,t)+.69*ease(.53,HIT,t))*(1-ease(HIT,HIT+.08,t));
   for(const [x,y,s,k] of flakes){
     const u=((x+1+.022*Math.sin(k+time*.52))%1-.5)*w,v=(y*1040+time*14*s+speed*70)%1040-20;
     c.globalAlpha=.25+.19*Math.cos(k+time*1.8);
@@ -77,7 +137,7 @@ export function weather(c,w,t,time,seed){
     c.restore();
   }
   // Powder from the take-off and landing.
-  for(const start of [.24,4.34]){
+  for(const start of [0,4.34]){
     const a=(t-start)/.63;
     if(a<0||a>1)continue;
     c.save();c.fillStyle='#fffaf2';
@@ -89,7 +149,7 @@ export function weather(c,w,t,time,seed){
     }
     c.restore();
   }
-  const flash=Math.max(0,1-Math.abs(t-1.59)*8,1-Math.abs(t-3.77)*3.6);
+  const flash=Math.max(0,.67*Math.max(0,1-Math.abs(t-HIT-.05)*12),1-Math.abs(t-3.77)*3.6);
   if(flash>0){c.fillStyle='rgba(255,239,192,'+flash+')';c.fillRect(-w/2,0,w,1000)}
 }
 
@@ -102,6 +162,19 @@ export function soundTrack(){
     g.gain.exponentialRampToValueAtTime(.0001,t+length);
     o.connect(g).connect(master);o.start(t);o.stop(t+length+.01);
   }
+  // A rising envelope, cut just before contact, leaves space for the hit.
+  function wind(){
+    const at=ctx.currentTime+LEAD, end=at+HIT-.047;
+    const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*HIT),ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=2*r()-1;
+    const air=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
+    air.buffer=buffer;band.type='bandpass';band.Q.value=.71;
+    band.frequency.setValueAtTime(180,at);band.frequency.exponentialRampToValueAtTime(2600,end);
+    gain.gain.setValueAtTime(.003,at);gain.gain.exponentialRampToValueAtTime(.25,end-.05);
+    gain.gain.linearRampToValueAtTime(0,end);
+    air.connect(band).connect(gain).connect(master);air.start(at);air.stop(end);
+  }
   return {
     enable(on){
       if(!ctx&&on){
@@ -112,14 +185,16 @@ export function soundTrack(){
     },
     play(){
       if(!ctx)return;
-      ctx.resume();tone(290,.17,1.3,.15,1330,'triangle');
-      for(const t of [1.56,2.17,2.54,3.04,4.93,5.27]){
-        tone(141,t,.72,.44,34);
-        for(let i=0;i<20;i++)tone(2300+r()*1900,t+r()*.34,.1,.017,600,'triangle');
+      ctx.resume();wind();tone(148,.06,.78,.17,230,'triangle');
+      tone(415,LEAD,.51,.155,1250);
+      tone(295,LEAD+.59,.87,.135,1480,'triangle');
+      for(const t of [HIT,2.17,2.54,3.04,4.93,5.27]){
+        tone(141,LEAD+t,.72,.44,34);
+        for(let i=0;i<20;i++)tone(2300+r()*1900,LEAD+t+r()*.34,.1,.017,600,'triangle');
       }
-      tone(228,4.3,.33,.29,60);
-      tone(1047,4.34,.73,.16);tone(1319,4.46,.6,.09);
-      [523,587,784,880,1047,1568].forEach((n,i)=>tone(n,5.2+i*.23,1.63,.146));
+      tone(228,LEAD+4.3,.33,.29,60);
+      tone(1047,LEAD+4.34,.73,.16);tone(1319,LEAD+4.46,.6,.09);
+      [523,587,784,880,1047,1568].forEach((n,i)=>tone(n,LEAD+5.2+i*.23,1.63,.146));
     }
   };
 }
