@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091630">
+<title>羊が一匹、年を越す。｜2027 未年</title>
+<meta name="description" content="羊をタップして、新しい年へ。2027年の小さな3D年賀状。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" class="loading">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="world" aria-hidden="true"></canvas>
+  <canvas id="lights" aria-hidden="true"></canvas>
+  <header>
+    <div class="date"><i></i> 2027 <b>未</b> 令和九年 <i></i></div>
+    <h1>羊が一匹、年を越す。</h1>
+  </header>
+  <div id="end" aria-hidden="true">
+    <div class="date"><i></i> 令和九年 <b>未</b> 元旦 <i></i></div>
+    <h2>謹賀新年</h2>
+    <p>あけましておめでとうございます。<br>今年も、21世紀を楽しみましょう。<br>本年もよろしくお願いします。</p>
+  </div>
+  <button id="play" disabled><span>雪原へ…</span></button>
+  <button id="sound" aria-label="音をオンにする" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="off" d="M16 10L21 15M16 15L21 10"/><path class="on" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg>
+  </button>
+  <div id="notice" class="sr" role="status"></div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
