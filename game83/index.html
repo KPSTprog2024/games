@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b10">
+<meta name="description" content="Neon Lane ── 交点、周期、位相。球の動きを読み、すべてのレーンに衝突なく球を通す全27面のタイミングゲーム。">
+<title>NEON LANE</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1><img src="icon.svg" alt=""><svg viewBox="0 0 249 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="bevel" role="img" aria-label="Neon Lane">
+<g transform="translate(5 1) skewX(-10)"><path d="M0 21V2L21 20V1M52 2H31V20H52M31 11H49M64 2H80L83 5V17L80 20H64L61 17V5ZM93 21V2L114 20V1M136 1V20H155M161 21L172 1L184 21M166 14H179M192 21V2L213 20V1M243 2H222V20H243M222 11H240"/></g></svg></h1>
+<div class="tools">
+<button id="sound" aria-label="効果音" aria-pressed="true">
+<svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="waves" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/><path class="muted" d="M16 9L22 15M22 9L16 15"/></svg>
+</button>
+<button id="menu" aria-label="設定と練習" aria-haspopup="dialog">
+<svg viewBox="0 0 24 24"><path d="M2 6H7M11 6H22M2 12H14M18 12H22M2 18H6M10 18H22"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>
+</button></div>
+</header>
+<div class="stats">
+<div class="stage"><label id="context">STAGE</label><strong id="stage">01</strong><span>/ 27</span></div>
+<div class="shape"><svg viewBox="0 0 36 36" aria-hidden="true" id="shape"></svg><div><strong id="fieldName">CIRCLE</strong><label id="level">LEVEL 01</label></div></div>
+<div class="tries"><label>TRY <strong id="left">5</strong></label><div id="tries"></div></div>
+</div>
+<div id="board">
+<canvas aria-label="レーンと球の位置"></canvas>
+<section id="report" hidden></section>
+</div>
+<footer>
+<div class="instruction"><span id="message" role="status"></span><button id="assist" hidden></button></div>
+<div class="telemetry"><span id="lane"></span><span id="time"></span></div>
+<div class="track" id="segments"></div>
+<button id="action" class="launch" aria-label="発射"><span id="actionName">発 射</span><small id="actionCode">LAUNCH</small></button>
+</footer>
+</main>
+<dialog id="settings" aria-labelledby="title">
+<div class="head"><h2 id="title">設定</h2><button aria-label="閉じる" id="close"><svg viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button></div>
+<nav><button data-tab="options">設定</button><button data-tab="practice">練習</button><button data-tab="help">遊び方</button></nav>
+<div class="scroll">
+<section id="options">
+<h3>トライ回数</h3>
+<div class="choices"><button data-mode="limited">通常　5回</button><button data-mode="infinite">無限　∞</button></div>
+<p>通常は衝突で残り回数が1つ減り、0で終了。無限に切り替えると残り回数を維持して続けられます。</p>
+<h3>効果音</h3>
+<div class="choices"><button data-sound="on">ON</button><button data-sound="off">OFF</button></div>
+<h3>交差点の音</h3>
+<div class="choices"><button data-tone="click">クリック</button><button data-tone="ping">ピン</button><button data-tone="chip">チップ</button></div>
+<p>交点を通ると選んだ音が鳴り、外周では共通の低い音が鳴ります。</p>
+<button class="secondary" id="reset">本番を最初からやり直す</button>
+</section>
+<section id="practice" hidden>
+<p>練習したい面を選んでください。本番の球の位置、記録、残り回数はそのままです。練習中は何度でも再挑戦できます。</p>
+<h3>練習の速度</h3><div class="choices"><button data-rate="1">等速　1×</button><button data-rate="0.5">低速　0.5×</button></div>
+<div id="stages"></div>
+<button class="secondary" data-index="26" id="original">27　元の配置で挑戦</button>
+<p>通常の最終面では、下段の赤球の初期位置だけを調整しています。元の配置では、特に短い間隔での発射が必要です。</p>
+</section>
+<section id="help" hidden>
+<h3>発射</h3><p>明るい緑の線が次のレーンです。発射ボタンかスペースキーで白球を1つずつ送り出します。球は端で反射し、同じ速さで往復します。</p>
+<h3>交点を読む</h3><p>白球同士でも、赤球と白球でも、触れたら失敗です。赤い破線はすでに球が動いているレーン。中心や交点を通る時刻がずれるように発射してください。</p>
+<h3>クリア条件</h3><p>最後の白球が2往復するまで衝突を避けると次の面へ。判定中の4区間は片道1回ずつです。時間制限はありません。</p>
+<h3>衝突の確認</h3><p>衝突時は球が止まります。「リプレイ」で直前の動きを4分の1の速さで確認できます。練習なら全27面から選んで、半分の速度でも試せます。</p>
+<p>設定画面を開くか、他のアプリに切り替えると一時停止します。キーボードでは Esc で設定を開閉できます。</p>
+<details><summary>コラムを読む</summary>
+<article><h3>なぜ、見るだけで楽しいのか</h3><p>このゲームの操作は、実は「押す」だけです。それでも楽しいのは、押す前に小さな予測をしているからです。ボールが中心へ来る瞬間、別の球が戻る瞬間、次に安全になる隙間。目で規則を見つけ、ほんの一拍を選び取る。成功すると、自分がリズムを支配したように感じます。複雑な操作を覚える快感ではなく、世界の動きを読めた快感が、このゲームの芯です。</p></article>
+<article><h3>待つ力と、交通を読む感覚</h3><p>急いでいるときほど、ボールは早く出したくなります。けれど、少し待つだけで景色が整理され、危険な交差点が安全な交差点に変わります。これは反射神経だけのゲームではありません。動いているものを見ながら、次の数秒を頭の中で組み立てる練習です。横断歩道や駅の人波のような「流れ」を、焦らず読み取る感覚にも少し似ています。</p></article>
+<article><h3>メタ認知：早押ししたくなる自分を見る</h3><p>失敗したとき、「今のは惜しかった」と感じるでしょう。その直後に一度だけ立ち止まり、何を見落としたかを言葉にしてみてください。赤球だけを見ていたのか、自分の一球目を忘れたのか、危険を理解していても早く押したのか。ゲームの外でも、人は分かっているのに急ぐことがあります。自分の判断の癖を観察できると、次の一回は単なる再挑戦ではなく、小さな実験になります。</p></article>
+<article><h3>先の拡張：規則は、少し壊すと面白い</h3><p>今は全ての球が同じ速さで、まっすぐに往復します。だからこそ、規則を読む喜びがはっきり見えます。将来は、少し速い球、短いレーン、障害物、ニアミスの得点、好きなレーンを選ぶモードも足せます。ただし土台は変えません。新しい仕掛けは、プレイヤーの観察を豊かにするためにだけ加えます。派手さより「もう一度だけ見たい」を増やす拡張にします。</p></article>
+
+</details>
+</section>
+</div>
+<div class="bottom"><button id="back" hidden>本番に戻る</button><button id="resume">ゲームに戻る</button></div>
+</dialog>
+</body>
+</html>
