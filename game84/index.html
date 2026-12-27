@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f7ef">
+<meta name="description" content="数字を順番につなぎ、すべてのマスを一度ずつ。すみ、橋、二色のリズムから一筆書きのコツを見つける全8章と、旧版48面。">
+<title>一筆グリッド</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14"/></symbol>
+<symbol id="tiles" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 0 12h-4M9 3 3 9l6 6"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4M12 17v-6m-2-2 2 2 2-2"/></symbol>
+<symbol id="hint" viewBox="0 0 24 24"><path d="M3 17h8V7h9m-5-5 5 5-5 5"/><circle cx="4" cy="17" r="2.5" fill="currentColor"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+</defs>
+</svg>
+<header><h1><img src="icon.svg" alt="">一筆グリッド</h1>
+<button id="map"><svg><use href="#tiles"/></svg>ステージ</button>
+<button id="help"><svg><use href="#book"/></svg>遊び方</button></header>
+<main>
+<section aria-label="プレイ画面">
+<div class="intro"><button id="prev" aria-label="前のステージ"><svg><use href="#right"/></svg></button>
+<div><div id="chapter"></div><h2 id="title"></h2></div>
+<button id="next" aria-label="次のステージ"><svg><use href="#right"/></svg></button></div>
+<p id="rule"></p>
+<div class="arena"><div id="board" tabindex="0" role="application" aria-label="一筆書きの盤面。1から矢印キーで移動。バックスペースで戻す。">
+<div id="squares"></div>
+<svg id="ink" preserveAspectRatio="none"><polyline id="stroke"/><circle id="tip" r="12"/></svg>
+<div id="numbers"></div>
+</div></div>
+<div id="meter"><span id="steps"></span><div><i></i></div><span id="target"></span></div>
+<div id="play">
+<div class="tools">
+<button id="back" aria-label="一手戻す"><svg><use href="#undo"/></svg>戻す</button>
+<button id="resetBtn"><svg><use href="#reset"/></svg>最初から</button>
+<button id="think" aria-pressed="false"><svg><use href="#bulb"/></svg>考え方</button>
+<button id="guide"><svg><use href="#hint"/></svg>一手ヒント</button>
+</div>
+<div id="note" role="status"></div>
+</div>
+<div id="done" hidden>
+<p id="learned" role="status"></p>
+<div><button id="again"><svg><use href="#reset"/></svg>もう一度</button><button id="advance" class="primary"></button></div>
+</div>
+</section>
+<div id="rail"></div>
+</main>
+<dialog id="drawer" aria-label="ステージ一覧"></dialog>
+<aside id="catalog"><div class="top"><h2>ステージ</h2><span id="score"></span><button class="close" aria-label="一覧を閉じる"><svg><use href="#cross"/></svg></button></div>
+<div id="modes"><button>本編</button><button>旧版</button></div>
+<div id="groups"></div></aside>
+<dialog id="rules">
+<div class="top"><h2>遊び方</h2><button class="close" aria-label="遊び方を閉じる"><svg><use href="#cross"/></svg></button></div>
+<svg viewBox="0 0 240 100" class="example" aria-label="例。1から下、右、右、上、左の順に進み3で終わる。">
+<path d="M48 2h144v96H48zM96 2v96m48-96v96M48 50h144" stroke="#bdcdc8" fill="#fff"/>
+<path d="M72 26v48h96V26h-48" stroke="#087e73" fill="none" stroke-linejoin="round" stroke-width="6" class="demo"/>
+<g stroke-width="2"><circle cx="72" cy="26" r="14" fill="#087e73"/><circle cx="168" cy="74" r="13" fill="white" stroke="#203945"/><rect x="107" y="13" width="26" height="26" rx="6" fill="#df6241"/></g>
+<g font-size="17" font-weight="bold" text-anchor="middle" fill="white"><text x="72" y="32">1</text><text x="168" y="80" fill="#203945">2</text><text x="120" y="32">3</text></g></svg>
+<p><b>1</b> から上下左右に線を引いて、数字を小さい順につなごう。斜めには進めないよ。</p>
+<p>壁を除くすべてのマスを<b>一度ずつ</b>通って、最後にオレンジの数字でゴール。</p>
+<p>指を離しても、線の先から続けられるよ。隣のマスをタップしてもOK。来た道をなぞると戻せるよ。</p>
+<p>「考え方」で注目する場所を、「一手ヒント」で今の線から進める一歩を確認できるよ。</p>
+<small>キーボードでも遊べます。矢印で移動、Backspaceで一手戻す、Escで引き直し、クリア後はEnterで次へ。</small>
+<button class="primary">盤面に戻る</button>
+</dialog>
+</body></html>
