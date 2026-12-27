@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 214" fill="none" stroke="#203858" stroke-linejoin="round" stroke-linecap="round">
+<title>ゼロワンしりとり</title>
+<defs>
+ <path id="zero" d="M-29 -8L28 -13 15 4 M-11 -27V11Q-11 26 23 20 M13 -30L16 -26 M28 -33L31 -29"/>
+ <path id="ro" d="M-24 24L-25 -21H25L24 24 M-21 20H21"/>
+ <path id="wa" d="M-26 0V-23H26Q26 12 -8 26"/>
+ <path id="n" d="M-24 -18L-9 -9M-24 23Q13 19 26 -16"/>
+ <path id="shi" d="M-17 -25L-18 3C-19 32 9 30 24 9"/>
+ <path id="ri" d="M-18 -22L-19 -1M18 -25Q23 14 -6 26"/>
+ <path id="to" d="M-12 -26L-7 -8 M18 -14C-25 -6 -37 32 22 20"/>
+ <g id="first"><use href="#zero" transform="translate(197 69) rotate(-8)"/><use href="#ro" transform="translate(280 57) rotate(-3)"/><use href="#wa" transform="translate(362 58) rotate(3)"/><use href="#n" transform="translate(443 65) rotate(9)"/></g>
+ <g id="second"><use href="#shi" transform="translate(208 151) rotate(-7)"/><use href="#ri" transform="translate(283 145) rotate(4)"/><use href="#to" transform="translate(352 145) rotate(-6)"/><use href="#ri" transform="translate(429 150) rotate(9)"/></g>
+ <g id="word"><use href="#first"/><use href="#second"/></g>
+ <path id="shine" d="M0 -13Q2 -3 11 0Q2 3 0 13Q-2 3 -11 0Q-2 -3 0 -13" fill="#ffce37" stroke-width="3"/>
+ <g id="paw" stroke-width="4.5" fill="#fffaf0"><path d="M-19 3C-21 -24 20 -24 19 3C18 19 -17 19 -19 3Z"/><path d="M-6 10V5M6 10V5" stroke-width="3"/></g>
+ <g id="eye" stroke="none"><ellipse rx="6.4" ry="8.5" fill="#203858"/><circle cx="2" cy="-3" r="2" fill="white"/></g>
+ <g id="apple" stroke-width="3.3"><path fill="#ff6260" d="M0 -9C-26 -21 -20 18 -6 16Q0 14 6 16C20 18 25 -19 0 -9Z"/><path d="M0 -9L-2 -19"/><path fill="#68ce83" d="M0 -12Q2 -24 16 -21Q14 -11 0 -12Z"/><path d="M-10 -3L-11 1" stroke="#fff"/></g>
+</defs>
+<g stroke-width="4">
+<use href="#shine" x="137" y="28"/><use href="#shine" x="497" y="31"/><use href="#shine" x="612" y="85"/><use href="#shine" x="19" y="104"/>
+<path d="M27 53l-8 -8M42 43l-3 -12M603 39l12 -9M589 30l4 -13" stroke="#ff9361" stroke-width="7"/>
+<path d="M144 85l-9 -7M486 93l10 -9" stroke="#17ae9f" stroke-width="7"/>
+<circle cx="156" cy="181" r="5" fill="#ffca39" stroke="none"/><circle cx="482" cy="171" r="5" fill="#ff7856" stroke="none"/>
+</g>
+<use href="#word" stroke="white" stroke-width="42" transform="translate(0 4)"/>
+<use href="#word" stroke-width="29" transform="translate(0 6)"/>
+<use href="#word" stroke-width="28"/>
+<use href="#first" stroke="#22c8b1" stroke-width="18"/><use href="#second" stroke="#ff9952" stroke-width="18"/>
+<path d="M291 190q28 8 56 0" stroke-width="5" stroke="#ffb337"/>
+<!-- A floppy-eared dog and a tabby calling out words -->
+<g transform="translate(85 137) rotate(-9)" stroke-width="5">
+ <path d="M-39 57Q-39 26 0 29T39 57" fill="#57b9ff"/>
+ <path d="M-55 6Q-58 -46 -1 -48Q54 -48 56 5Q56 45 0 45Q-55 45 -55 6" fill="#fffaf0"/>
+ <path fill="#c77842" d="M-28 -40Q-53 -52 -69 -13C-83 17 -54 23 -46 4Z M28 -40Q53 -52 69 -13C83 17 54 23 46 4Z"/>
+ <ellipse fill="#f2a260" stroke="none" cx="-21" cy="-5" rx="18" ry="21"/>
+ <use href="#eye" x="-18" y="-2"/><use href="#eye" x="21" y="-2"/>
+ <path d="M-37 14h6M32 14h6" stroke="#ff988a" stroke-width="8"/>
+ <path d="M-9 16Q-7 38 2 35Q13 35 12 16" fill="#ff7477" stroke-width="4"/>
+ <path d="M-14 14Q-7 23 1 13Q9 23 16 13M1 13V8" stroke-width="4"/>
+ <path d="M-4 7Q-4 3 6 6L1 10Z" fill="#203858"/>
+</g>
+<g transform="translate(551 137) rotate(9)" stroke-width="5">
+ <path d="M-40 59Q-33 21 0 26T40 59" fill="#fa7862"/>
+ <path d="M-55 -4L-54 -47Q-53 -57 -42 -51L-19 -36Q0 -41 20 -36L44 -52Q55 -57 54 -44L56 -4Q70 44 0 45Q-68 44 -55 -4Z" fill="#ffb551"/>
+ <path fill="#ff8678" stroke="none" d="M-45 -39L-30 -29L-45 -20Z M45 -39L30 -29L45 -20Z"/>
+ <path d="M-12 -31l3 8M0 -33v12M12 -31l-3 8" stroke="#dd722f" stroke-width="6"/>
+ <ellipse fill="#fff4dd" stroke="none" cy="17" rx="32" ry="22"/>
+ <use href="#eye" x="-21" y="-2"/><path d="M13 0Q21 -11 28 0" stroke-width="6"/>
+ <path d="M-67 8L-48 11M-62 26L-46 21M67 8L48 11M62 26L46 21" stroke-width="4"/>
+ <path d="M-37 12h6M32 12h6" stroke="#ff8873" stroke-width="8"/>
+ <path d="M-10 16Q-7 30 0 29Q7 30 10 16" fill="#ff8175" stroke-width="4"/>
+ <path d="M-14 12Q-7 21 0 12Q7 21 14 12M0 12V7M-3 6H3" stroke-width="4"/>
+</g>
+<use href="#paw" x="53" y="192"/><use href="#paw" x="117" y="192"/><use href="#paw" x="520" y="192"/><use href="#paw" x="583" y="192"/>
+<g fill="#fff" stroke-width="4"><path d="M64 36C64 -5 126 1 123 37Q121 57 98 59L89 72L85 59Q62 55 64 36Z"/><path d="M514 34C514 -4 579 -3 576 36Q574 56 552 58L548 70L537 58Q514 54 514 34Z"/></g>
+<use href="#apple" transform="translate(94 36) rotate(-9) scale(.89)"/>
+<g transform="translate(545 34)" stroke-width="3"><circle r="17" fill="#828dae"/><ellipse rx="13" ry="10" cy="7" fill="#f5e3cc"/><path d="M-9 -6l5 1M9 -6l-5 1M-3 3h.1M3 3h.1M-4 10h8"/></g>
+</svg>
