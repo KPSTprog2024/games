@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4eb">
+<title>詰将棋巡回 ｜ Tsume Junkai</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <button id="home" aria-label="トップに戻る"><svg viewBox="0 0 32 34" width="29" height="31"><path fill="currentColor" d="M16 0 28 5 32 33H0L4 5Z"/><path stroke="#fff9ef" fill="none" stroke-width="2.2" d="M6 26 16 8 26 26M7 20H25M11 26H21"/></svg><span>TSUME JUNKAI</span></button>
+ <div class="tools"><button id="audio" aria-label="音の切り替え"></button><button id="help" aria-label="遊び方" data-icon="help"></button><button id="settings" aria-label="設定" data-icon="sliders"></button></div>
+</header>
+<main id="top">
+ <div class="land">
+  <div id="art" aria-hidden="true"></div>
+  <div class="intro"><h1>詰将棋巡回</h1><p>ひと息に、一問。</p></div>
+ </div>
+ <section class="courses">
+  <div class="heading"><h2>問題を選ぶ</h2><span>全 200 問</span></div>
+  <div id="list">問題を読み込んでいます…</div>
+  <div class="pair">
+   <button id="mix"><i data-icon="shuffle"></i>混合<span>200問</span></button>
+   <button id="review"><i data-icon="star"></i>復習<span id="count"></span></button>
+  </div>
+  <button id="resume" hidden></button>
+  <p id="tip">右タップで答えを見る　／　左タップで戻る</p>
+ </section>
+</main>
+<main id="play" hidden>
+ <div class="bar">
+  <button id="back" aria-label="トップに戻る" data-icon="back"></button>
+  <h2 id="title"></h2>
+  <span id="progress"></span>
+  <button id="shuffle" aria-label="シャッフル" data-icon="shuffle"></button>
+  <button id="star" aria-label="復習に追加" data-icon="star"></button>
+ </div>
+ <div class="track"><div id="fill"></div></div>
+ <div id="surface">
+  <div class="table">
+   <div id="board"></div>
+   <div class="hand"><span>持ち駒</span><strong id="hand"></strong><button id="full"></button></div>
+  </div>
+  <section id="info" aria-live="polite"></section>
+ </div>
+ <div id="nav">
+  <button id="prev"></button><button id="next"></button>
+ </div>
+</main>
+<dialog id="modal"><div class="heading"><h2 id="modalTitle"></h2><button id="close" data-icon="close" aria-label="閉じる"></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="art.js"></script>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
