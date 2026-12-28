@@ -1,3 +1,4 @@
+import {challengeUI} from './exam-ui.js';
 import {cards,byChar,levels,day,mark,count,blank,stable,weak,start,match,streak,awards,counsel,recoverToday,results} from './study.js?v=2';
 import {directoryKey,playerKey,directory,icons,withName,storage} from './profiles.js';
 import {pairs} from './data/pairs.js';
@@ -7,6 +8,7 @@ import {pad,animate} from './pen.js';
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const btn=(action,content,cls='')=>'<button class="'+cls+'" data-do="'+action+'">'+content+'</button>';
+const exam=challengeUI({main,btn,icon,wrap,dialog,save,render});
 const store=storage(()=>localStorage);
 let people,playerId,saved,locked=false,blocked=false;
 let tab='practice',revealed=false,study=null,trace=false,lines=[],shadow=[],pen=null,animation=null;
@@ -17,7 +19,7 @@ function readPeople(){
   catch{blocked=true;return people||directory(null)}
 }
 function loadPlayer(id){
-  playerId=id;locked=false;
+  exam.home();playerId=id;locked=false;
   saved=blank();
   try{
     const raw=store.read(playerKey(id));
@@ -149,8 +151,9 @@ function grade(ok){
   }
 }
 function render(){
-  animation?.stop();animation=pen=null;
+  exam.stop();animation?.stop();animation=pen=null;
   dashboard();
+  if(tab==='exam'&&!study)return exam.paint(saved);
   const c=current();
   if(study||tab==='practice'){
     if(!c){
@@ -201,7 +204,7 @@ function stats(){
     const rows=cards.filter(c=>c.grade===g),n=rows.filter(c=>stable(log[c.ch])).length;
     return '<div class="row"><b>'+g+'年生</b><span>'+n+' / '+rows.length+'字</span></div><div class="track"><i style="width:'+100*n/rows.length+'%"></i></div>';
   }).join('');
-  main.innerHTML='<section class="card stats"><h2>'+icon('chart')+'ぼうけんの きろく</h2>'+
+  main.innerHTML='<section class="card stats"><h2>'+icon('chart')+'ぼうけんの きろく</h2>'+exam.today(saved)+
     '<div class="historyBox">'+historyPanel()+'</div>'+
     '<div class="counts"><div>取り組んだ<b>'+all.length+'字</b></div><div>思い出せた（今日）<b>'+(saved.days[day()]?.hit||0)+'問</b></div><div>れんぞく<b>'+streak(saved)+'日</b></div></div>'+
     '<h3>みについた字　'+learned+' / '+cards.length+'</h3>'+bars+
@@ -304,6 +307,7 @@ function config(){
   $('[data-do=goal'+prefs.goal+']').setAttribute('aria-pressed',true);
 }
 function changeTab(name){
+  if(name==='exam')exam.home();
   if(study){study=null;fresh()}
   reviewRun=[];
   if(name==='stats'){recordDay=day();outcome='all'}
@@ -311,6 +315,7 @@ function changeTab(name){
 }
 function action(a){
   if(day()!==sessionDay&&!modal.open){rollover();render();return}
+  if(a.startsWith('ex-'))return exam.action(a.slice(3));
   if(a.startsWith('pick-'))return switchTo({...readPeople(),active:+a.slice(5)});
   if(a.startsWith('outcome-')){outcome=a.slice(8);stats();return}
   if(a.startsWith('show'))return show(a.slice(4));
@@ -383,7 +388,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&day()!==sessionDay){rollover();render()}
 });
-const helpText='<h3>1　頭の中で 思い出そう</h3><p>オレンジの よみは、どんな かん字かな？ 形がうかんだら「こたえを見る」をおそう。書きたいときは「指で書いてみる」をおしてね。</p><h3>2　お手本と くらべよう</h3><p>はじめの一画はどこ？ 長さや向きはどうかな？ バーをうごかすと、一画ずつ見られるよ。「なぞってみる」もためそう。</p><h3>3　自分で きろくしよう</h3><p>こたえを見る前に形を思い出せたら★「思い出せた！」、まよったら月の「もう少し」。答えは自分でたしかめよう。自動でまるつけはしないよ。</p><p>マスの外で左にスワイプしても答えが出るよ。答えを見たあとはボタンで記録しよう。キーボードなら ← で★、↑ で月。</p><h3>4　ふりかえろう</h3><p>「きろく」で、きょう答えた字をぜんぶ見られるよ。上の名前をおすと、あそぶ人をかえられるよ。</p><h3>保護者の方へ</h3><p>復習は自己評価に応じて翌日、3、7、14、30、60日後に設定します。「もう少し」は翌日に再出題。「きろく」「にがて」「ずかん」からの練習は間隔に影響しません。記録はこのブラウザー内だけに保存します。手書きの線は保存しません。</p>'+btn('sources','教材と出典');
-const sources='<h3>学年別の漢字</h3><p>文部科学省「<a href="https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf#page=44">小学校学習指導要領（平成29年告示）</a>」国語・別表「学年別漢字配当表」42〜43頁より、第1〜3学年の80・160・200字を抽出し、学年ごとに編集。<a href="https://www.mext.go.jp/b_menu/1351168.htm">利用規約</a></p><h3>例文・読み・用例</h3><p>本アプリ用に新たに作成した教材です。音訓は代表例で、読みの学年別指定や網羅的な辞書ではありません。訓読みの「‧」は送りがなの区切りです。学校での指導に合わせてお使いください。</p><h3>筆順・画数・部首</h3><p><a href="https://kanjivg.tagaini.net/">KanjiVG</a> © 2009/2010/2011 Ulrich Apel。<a href="https://github.com/KanjiVG/kanjivg/tree/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji">原データ</a>の筆画を抽出し、画数を集計。部首分類を編集し、呼び名を付けました。加工した筆画・部首データは <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja">CC BY-SA 3.0</a> で提供します。</p><p>筆順や部首は資料によって異なる場合があります。お手本は筆の動きの一例です。文部科学省が作成・監修したアプリではありません。</p>';
+const helpText='<h3>級別チャレンジ</h3><p>メダルのボタンで10級・9級・8級の問題に挑戦できるよ。いつもの目ひょうや、ふくしゅうの予定は変わらないよ。</p>'+'<h3>1　頭の中で 思い出そう</h3><p>オレンジの よみは、どんな かん字かな？ 形がうかんだら「こたえを見る」をおそう。書きたいときは「指で書いてみる」をおしてね。</p><h3>2　お手本と くらべよう</h3><p>はじめの一画はどこ？ 長さや向きはどうかな？ バーをうごかすと、一画ずつ見られるよ。「なぞってみる」もためそう。</p><h3>3　自分で きろくしよう</h3><p>こたえを見る前に形を思い出せたら★「思い出せた！」、まよったら月の「もう少し」。答えは自分でたしかめよう。自動でまるつけはしないよ。</p><p>マスの外で左にスワイプしても答えが出るよ。答えを見たあとはボタンで記録しよう。キーボードなら ← で★、↑ で月。</p><h3>4　ふりかえろう</h3><p>「きろく」で、きょう答えた字をぜんぶ見られるよ。上の名前をおすと、あそぶ人をかえられるよ。</p><h3>保護者の方へ</h3><p>復習は自己評価に応じて翌日、3、7、14、30、60日後に設定します。「もう少し」は翌日に再出題。「きろく」「にがて」「ずかん」からの練習は間隔に影響しません。記録はこのブラウザー内だけに保存します。手書きの線は保存しません。</p>'+btn('sources','教材と出典');
+const sources='<h3>級別チャレンジ</h3><p>日本漢字能力検定協会「各級の概要」の範囲と出題分野を参考にした独自の三択教材です。漢検は同協会の登録商標です。公認・監修を受けたものではありません。</p>'+'<h3>学年別の漢字</h3><p>文部科学省「<a href="https://www.mext.go.jp/content/20230120-mxt_kyoiku02-100002604_01.pdf#page=44">小学校学習指導要領（平成29年告示）</a>」国語・別表「学年別漢字配当表」42〜43頁より、第1〜3学年の80・160・200字を抽出し、学年ごとに編集。<a href="https://www.mext.go.jp/b_menu/1351168.htm">利用規約</a></p><h3>例文・読み・用例</h3><p>本アプリ用に新たに作成した教材です。音訓は代表例で、読みの学年別指定や網羅的な辞書ではありません。訓読みの「‧」は送りがなの区切りです。学校での指導に合わせてお使いください。</p><h3>筆順・画数・部首</h3><p><a href="https://kanjivg.tagaini.net/">KanjiVG</a> © 2009/2010/2011 Ulrich Apel。<a href="https://github.com/KanjiVG/kanjivg/tree/9b39713b8901dbd8ac7fc69d27935168e3e44553/kanji">原データ</a>の筆画を抽出し、画数を集計。部首分類を編集し、呼び名を付けました。加工した筆画・部首データは <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ja">CC BY-SA 3.0</a> で提供します。</p><p>筆順や部首は資料によって異なる場合があります。お手本は筆の動きの一例です。文部科学省が作成・監修したアプリではありません。</p>';
 render();
 if(temporary())toast('このブラウザーでは記録を保存できません。');

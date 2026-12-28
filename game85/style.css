@@ -289,3 +289,84 @@ details p{font-size:14px;margin:0;padding:0 0 12px}
  #who{font-size:12px;gap:2px;padding-inline:5px}
  #who .face{font-size:16px}
 }
+
+/* Level challenge */
+nav [data-tab=exam]{grid-column:1/-1;flex-direction:row;min-height:56px;color:#ffdc8a;background:#403565;border-color:#f2c47d80}
+nav [data-tab=exam][aria-current=true]{background:#6550a2;border-color:#ffdc8a}
+.exam{display:flex;flex-direction:column;align-items:stretch}
+.examIntro>svg{width:55px;height:55px;fill:none;stroke:#d78a1a;color:#ecaa31;stroke-width:1.5;stroke-linejoin:round}
+.examIntro p{margin:9px 0 18px;font-weight:600;font-size:15px}
+.courses{display:grid;gap:12px}
+.course{background:#f2efff;box-shadow:0 3px #d5ceef;border:1px solid #ddd7f6;min-height:82px;text-align:left;padding:10px 15px;gap:13px;font-size:16px}
+.course b{display:grid;place-items:center;width:58px;height:58px;color:#ffecb8;font-size:20px;background:#52438f;border:3px double #ebdbac;border-radius:100%}
+.course:first-child b{background:#246b70}
+.course:last-child b{background:#924b4b}
+.course small{display:block;color:var(--faint);font-size:13px;margin-top:3px}
+.course strong{display:flex;align-items:center;margin-left:auto;color:var(--violet);font-size:14px;gap:4px}
+.exam .heading button{margin-left:auto}
+.dots{display:flex;gap:5px;margin:5px 0 14px}
+.dots i{background:#e5e1f2;height:8px;border-radius:8px;flex:1}
+.dots .ok{background:#31b795}.dots .oops{background:#8979ce}.dots .now{background:#eda933}
+.quizBody,.feedback{margin:auto 0;padding:12px 0}
+.topic{display:inline-block;background:#ffecbf;color:#824612;font-size:14px;padding:4px 15px;border-radius:20px}
+.quizBody h3,.feedback h2{margin:12px auto;text-wrap:balance}
+.quizBody .word,.answerLine{font-size:clamp(26px,4vw,36px);font-weight:bold;margin:26px auto;text-wrap:balance}
+.quizBody .sheet,.feedback .sheet{width:clamp(115px,21svh,174px);margin:15px auto 0}
+.exam .big{margin:12px 0 8px}
+.choices{display:grid;gap:9px}
+.choice{background:#f0edff;color:#403872;border:1px solid #d5ceef;font-size:21px;padding:7px;min-height:52px;box-shadow:0 2px #cdc5ea}
+.letters,.lines{grid-template-columns:repeat(3,minmax(0,1fr))}
+.letters .choice{font-size:34px;aspect-ratio:1.3}
+.lines .choice{flex-direction:column;min-width:0;gap:0;font-size:15px;padding:5px}
+.lines .sheet{stroke:#6c6983;stroke-width:2.8}
+.feedback h2{justify-content:center;color:#534994}
+.feedback .sentence{font-size:22px;min-height:0}
+.feedback p,.feedback small{display:block;text-align:center;font-size:14px;margin:7px 0}
+.feedback .answerLine{font-size:23px;margin:10px auto}
+.feedback button{margin:5px auto 0;color:var(--violet)}
+dialog .feedback{text-align:center}
+.score{font-size:40px;color:var(--violet);font-weight:800}
+.score small{font-size:18px}
+.areas{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:8px 0 16px}
+.areas span{background:#ebe8fa;padding:3px 9px;border-radius:9px;font-size:13px}
+.examHistory{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.examHistory button{display:flex;flex-direction:column;gap:0;padding:8px 0;border:1px solid;border-radius:11px;font-size:23px;white-space:normal}
+.examHistory small{font-size:11px;line-height:1.2}
+.examHistory button svg{position:static}
+.examLog{padding:0 6px 7px}
+.examLog summary{padding-inline:8px}
+.examLog p{font-size:12px;text-align:center}
+@media(max-width:760px){
+ nav{grid-template-columns:repeat(4,1fr) 1.16fr}
+ nav [data-tab=exam]{grid-column:auto;flex-direction:column;min-height:inherit;background:none;border:0}
+ nav [data-tab=exam] span{font-size:clamp(10px,2.9vw,12px)}
+ nav .rankLabel{display:none}
+ .exam{min-height:min(490px,100svh - 270px)}
+ .course{padding:8px;gap:9px;min-height:68px;font-size:14px}
+ .course b{height:48px;width:48px;font-size:17px}
+ .course small,.course strong{font-size:12px}
+ .course strong svg{width:16px}
+ .examIntro>svg{width:43px;height:43px}
+ .examIntro p{font-size:14px;margin:6px 0 14px}
+ .exam h2{font-size:21px}
+ .exam .muted{margin-top:14px}
+ .quizBody h3{font-size:17px;margin:10px auto}
+ .quizBody .sheet,.feedback .sheet{width:clamp(100px,18svh,150px);margin-top:8px}
+ .quizBody .word{margin:15px auto}
+ .choice{min-height:45px;font-size:18px;padding-block:3px}
+ .letters .choice{font-size:29px}
+ .examHistory{gap:4px}
+ .examHistory small{font-size:10px}
+ .feedback .answerLine,.feedback .sentence{font-size:19px}
+ .quizBody,.feedback{padding:6px 0}
+ .exam .big{margin:9px 0}
+}
+@media(max-width:360px){
+ .course b{width:42px;height:42px;font-size:15px}
+ .course{padding:6px;gap:6px;font-size:13px}
+ .course strong,.course small{font-size:11px}
+ .course strong svg{display:none}
+ nav button{font-size:10px}
+ .examHistory button{border-radius:8px}
+}
+
