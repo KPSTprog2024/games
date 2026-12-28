@@ -57,13 +57,29 @@ export function start(state,today=day(),extra=false){
   state.session=today;
   state.queue=batch(state,today,extra?state.goal:Math.max(0,state.goal-count(state.days[today])));
 }
+// The previous release stored a date and an interval per character, but no
+// answer order. Only today's set can be reconstructed in full this way.
+export function recoverToday(state,today=day()){
+  const stats=state.days[today];
+  if(!stats||Array.isArray(stats.items))return false;
+  stats.items=Object.entries(state.log)
+    .filter(([ch,r])=>byChar[ch]&&r.last===today)
+    .map(([ch,r])=>[ch,r.gap>0]);
+  stats.recovered=stats.items.length;
+  return true;
+}
+export function results(state,date,filter='all'){
+  return (state.days[date]?.items||[]).filter(([,ok])=>filter==='all'||(filter==='hit')===ok);
+}
 export function mark(state,ch,ok,today=day()){
   const old=state.log[ch]||{hit:0,miss:0,gap:0};
   // Practising from the catalogue, or again on the same day, cannot advance the schedule.
   if(old.due>today)return false;
+  recoverToday(state,today);
   const gap=ok?intervals[Math.min(intervals.indexOf(old.gap)+1,intervals.length-1)]:0;
   state.log[ch]={hit:old.hit+Number(ok),miss:old.miss+Number(!ok),gap,last:today,due:today+(gap||1)};
-  const stats=state.days[today]??={hit:0,miss:0};
+  const stats=state.days[today]??={hit:0,miss:0,items:[]};
+  stats.items.push([ch,ok]);
   stats[ok?'hit':'miss']++;
   state.queue=state.queue.filter(x=>x!==ch);
   return true;
@@ -85,10 +101,10 @@ export function counsel(state){
   const tricky=rows.filter(c=>weak(state.log[c.ch])).sort((a,b)=>state.log[b.ch].miss-state.log[a.ch].miss);
   const describe=c=>{
     const r=state.log[c.ch];
-    return c.ch+'（'+c.grade+'年、'+c.n+'画、'+c.name+'、書けた'+r.hit+'回、もう少し'+r.miss+'回、間隔'+r.gap+'日）';
+    return c.ch+'（'+c.grade+'年、'+c.n+'画、'+c.name+'、思い出せた'+r.hit+'回、もう少し'+r.miss+'回、間隔'+r.gap+'日）';
   };
   return ['小学生の漢字学習を見守る漢字賢者として、子どもと保護者に短い助言をお願いします。',
-    'これは答えを見比べた後の自己評価です。自動採点ではありません。本人の力を断定せず、少数の記録は仮説として扱い、他の子と比較しないでください。',
+    'これは答えを確かめた後の自己評価です。自動採点ではありません。本人の力を断定せず、少数の記録は仮説として扱い、他の子と比較しないでください。',
     '具体的な記録を挙げて、できるようになったこと、別の説明も考えた上で試したい工夫、本人への観察の問い、次の7日間の短い練習案を順に示してください。',
     ...levels.map(g=>g+'年で取り組んだ字は'+rows.filter(c=>c.grade===g).length+'字'),
     '復習したい字（最大15字）',...tricky.slice(0,15).map(describe),
