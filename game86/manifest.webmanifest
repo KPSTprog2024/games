@@ -1,0 +1,11 @@
+{
+  "name":"LOW ONE",
+  "short_name":"LOW ONE",
+  "description":"かぶらない最小の数字が勝ち。3〜10人で遊ぶ心理戦。",
+  "display":"standalone",
+  "start_url":"./",
+  "scope":"./",
+  "background_color":"#141515",
+  "theme_color":"#151615",
+  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml"}]
+}
