@@ -212,3 +212,80 @@ details p{font-size:14px;margin:0;padding:0 0 12px}
 .samples svg{width:100%;min-width:0;max-width:112px}
 .answer details{order:4}
 .phrase{max-width:100%}
+
+/* The learner stays visible even when the settings panel is closed. */
+#who{flex-shrink:1;width:auto;max-width:240px;min-width:0;padding:0 13px;border-radius:24px;background:#383473;gap:8px}
+#who svg{width:16px}
+.nickname{overflow:hidden;text-overflow:ellipsis}
+.face{font-size:21px}
+.users{display:grid;gap:7px;margin:16px 0}
+.users button{justify-content:start;gap:12px;min-height:52px;background:white;border:1px solid var(--border);font-size:16px}
+.users b,#owner{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.users button>:last-child{margin-left:auto}
+.users .active{background:#ede9ff;border-color:#9184cd;color:#50448b}
+#userForm{margin-top:20px}
+#nickname{display:block;width:100%;border:1px solid #bdb7de;background:white;border-radius:10px;padding:10px;margin:6px 0 16px}
+.faces{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.faces button{font-size:23px;background:white}
+.faces [aria-pressed=true]{background:#eeeaff;box-shadow:inset 0 0 0 2px var(--violet)}
+#nameError{color:#a13429;margin:12px 0}
+#userForm .chips{margin:8px 0 15px}
+.recall .question{margin:auto 0;padding:18px 0 28px}
+.mystery{display:block;height:112px;margin:auto}
+.recall .sentence{font-size:clamp(24px,3vw,32px);line-height:1.75;min-height:0}
+.recall .ask{margin:20px 0 16px}
+.write{margin-top:13px;color:#60578b}
+.write svg{width:18px}
+.prompt{padding-bottom:12px}
+.historyBox{padding-bottom:20px;border-bottom:1px solid #ded8ea}
+.historyBox h3{font-size:18px}
+#when{font:inherit;color:var(--violet);background:#eeebfc;border:0;padding:7px;border-radius:8px;font-weight:700}
+.history{margin-top:14px}
+.history button{position:relative;min-width:0;padding:0}
+.history .hit{background:#fff7df;border-color:#edd19a}
+.history .miss{background:#f0edff;border-color:#cec6f4}
+.history svg{position:absolute;right:3px;top:3px}
+.history svg,.outcomes svg{width:15px;height:15px;stroke-width:1.7}
+.history .hit svg,.outcomes button:nth-child(2) svg{fill:#ffd65a;color:#c98413}
+.history .miss svg,.outcomes button:nth-child(3) svg{fill:#b1a2fb;color:#7663be}
+.outcomes [aria-pressed=true] svg{stroke:white}
+.stats .historyBox .big{margin:0 auto 14px}
+.historyBox small{display:block;color:var(--faint)}
+@media(max-width:760px){
+ header{gap:5px}
+ header button,h1{flex-shrink:0}
+ h1{font-size:clamp(18px,5.1vw,23px)}
+ h1 svg{width:28px;margin-right:5px}
+ #who{font-size:13px;gap:3px;padding-inline:7px;max-width:165px}
+ #who svg{width:13px}
+ .face{font-size:18px}
+ .recall .sentence{font-size:clamp(22px,6.5vw,30px)}
+ .mystery{height:clamp(66px,13svh,108px)}
+ .recall .ask{margin:18px 0 12px}
+ .prompt{padding-bottom:7px}
+ .write{margin-top:8px}
+ .actions .big{gap:4px;padding:0 5px}
+ .outcomes{gap:4px}
+ .outcomes button{font-size:clamp(11px,3.2vw,14px);padding:0 4px;gap:3px;flex:auto}
+ .history{grid-template-columns:repeat(5,1fr)}
+ .history svg{width:12px;height:12px;right:2px;top:2px}
+ .historyBox small,.counts{font-size:12px}
+}
+@media(max-width:374px){
+ header [data-do=help]{display:none}
+ .recall .question{padding:10px 0 18px}
+ .actions .big{font-size:14px}
+ .outcomes button{font-size:11px;padding:0 2px}
+ .outcomes svg{width:12px}
+ .faces{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-height:625px){
+ .recall .ask{margin:8px 0}
+ .mystery{height:55px}
+}
+
+@media(max-width:340px){
+ h1 svg{width:23px;margin-right:3px}
+ #who{font-size:12px;gap:2px;padding-inline:5px}
+ #who .face{font-size:16px}
+}
