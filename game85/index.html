@@ -8,8 +8,8 @@
 <meta name="description" content="例文を読んで、漢字の形を思い出そう。動くお手本で答えを確かめて、少しずつ復習する小学生用の漢字カード。小学1〜3年の全440字。">
 <title>漢字クエスト</title>
 <link rel="icon" href="owl.svg">
-<link rel="stylesheet" href="style.css?v=2">
-<script type="module" src="app.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script type="module" src="app.js?v=3"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none"><defs>
@@ -29,6 +29,7 @@
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
 <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="medal" viewBox="0 0 24 24"><path d="M8 10 3 2h6l3 5 3-5h6l-5 8"/><circle cx="12" cy="15" r="7"/><path d="m12 11.2 1.1 2.3 2.6.4-1.9 1.8.5 2.6-2.3-1.2-2.3 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="currentColor" stroke-width=".6"/></symbol>
 </defs></svg>
 <div class="wrap">
 <header>
@@ -64,6 +65,7 @@
 <button data-tab="weak"><svg><use href="#moon"/></svg>にがて</button>
 <button data-tab="all"><svg><use href="#book"/></svg>ずかん</button>
 <button data-tab="stats"><svg><use href="#chart"/></svg>きろく</button>
+<button data-tab="exam"><svg><use href="#medal"/></svg><span><span class="rankLabel">級別</span>チャレンジ</span></button>
 </nav>
 </div>
 </div>
