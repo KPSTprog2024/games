@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {sceneSky,random,clamp,ease,glow} from './sky.js';
-import {group,sheep,landscape,wall,shadow} from './models.js?v=2';
+import {group,sheep,landscape,wall,shadow} from './models.js?v=3';
 import {makeFlock} from './flock.js';
 import {restingHorse} from './horse.js';
-import {weather,soundTrack,HIT,LEAD,velocity} from './effects.js?v=2';
+import {weather,soundTrack,HIT,LEAD,velocity,sceneTime} from './effects.js?v=3';
 
 const $=id=>document.getElementById(id),stage=$('stage'),play=$('play'),sound=$('sound');
 const sky=$('sky').getContext('2d'),fx=$('lights').getContext('2d');
@@ -20,7 +20,7 @@ function init(){
   sun=new T.DirectionalLight(0xffdda1,2.05);sun.position.set(-4,7,4);scene.add(sun);
   const rim=new T.DirectionalLight(0xffce8a,2.5);rim.position.set(2,3,-4);scene.add(rim);
   run=group(scene);final=group(scene);
-  ground=new T.Mesh(new T.PlaneGeometry(180,76),new T.ShaderMaterial({
+  ground=new T.Mesh(new T.PlaneGeometry(180,128),new T.ShaderMaterial({
     
     vertexShader:`varying vec3 p;
       void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
@@ -33,10 +33,10 @@ function init(){
         vec3 snow=mix(vec3(.48,.63,.80),vec3(.20,.365,.604),depth);
         snow+=path*vec3(.25,.241,.191)+.012*sin(p.x*1.9+p.z*.91);
         snow+=vec3(.69,.37,.068)*light+(grain-.5)*.047;
-        gl_FragColor=vec4(mix(vec3(.58,.776,.886),snow,smoothstep(-60.,-26.,p.z)),1.);
+        gl_FragColor=vec4(mix(vec3(.58,.776,.886),snow,smoothstep(-60.,-26.,-length(p.xz))),1.);
       }`
   }));
-  ground.rotation.x=-pi/2;ground.position.z=-26;run.add(ground);
+  ground.rotation.x=-pi/2;run.add(ground);
   lamps=landscape(run);gate=wall(run);hero=sheep(scene);horse=restingHorse(run);sh=shadow(run,0,1.64,2.83);
   herd=makeFlock(final);
   const shards=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.32,metalness:.23}),gate.bricks.length*8);
@@ -44,19 +44,22 @@ function init(){
   const pieces=Array.from({length:shards.count},(_,i)=>{
     const b=gate.bricks[i>>3];
     shards.setColorAt(i,new T.Color([0xed2130,0xfff2cc,0xffaa19][b.userData.i]));
-    return {b,dir:new T.Vector3(b.position.x*1.8+r()*6-3,b.position.y*4+r()*8-2,r()*11-5),a:r()*10};
+    const offset=new T.Vector3(i&1?.135:-.135,i&2?.131:-.131,i&4?.088:-.088);
+    const dir=new T.Vector3(b.position.x*1.36+offset.x*23+r()*2-1,
+      b.position.y*3.1+offset.y*23+r()*2,offset.z*42+r()*3-2);
+    return {b,offset,dir,a:r()*10};
   });
   const tmp=new T.Object3D();
   splinters=t=>{
     shards.visible=t>=HIT&&t<2.95;
     if(!shards.visible)return;
-    pieces.forEach(({b,dir,a},i)=>{
-      const u=t-HIT-b.userData.rad*.042,f=Math.max(0,u)*(.26+ease(.08,.58,u)*1.84);
-      tmp.position.copy(gate.g.position).addScaledVector(b.position,gate.g.scale.x).addScaledVector(dir,f);
+    pieces.forEach(({b,offset,dir,a},i)=>{
+      const u=t-HIT-b.userData.rad*.042,f=Math.max(0,u)*(1.21+ease(.08,.58,u)*.79);
+      tmp.position.copy(gate.g.position).addScaledVector(b.position,gate.g.scale.x).addScaledVector(offset,gate.g.scale.x).addScaledVector(dir,f);
       tmp.position.y-=4.4*f*f;
-      tmp.rotation.set(a+f*6,a*2-f*11,f*15);
-      const s=u<0?0:(1-ease(.32,1.14,u))*(.127+.023*a);
-      tmp.scale.set(s,s*.8,s*.55);tmp.updateMatrix();shards.setMatrixAt(i,tmp.matrix);
+      tmp.rotation.set(f*(a+2),b.rotation.y-f*(5+a),f*1.6*a);
+      const s=u<0?0:(1-ease(.32,1.14,u))*gate.g.scale.x*(.26+(.01*a-.08)*ease(0,.18,u));
+      tmp.scale.set(s,s*.98,s*.66);tmp.updateMatrix();shards.setMatrixAt(i,tmp.matrix);
     });
     shards.instanceMatrix.needsUpdate=true;
   };
@@ -93,7 +96,7 @@ function flight(t){
     1.64-14.7*q-g*(2.75+7.8*g)];
 }
 function intro(t){
-  const wind=ease(-LEAD,-.09,t), squat=ease(-.48,-.07,t)-ease(-.07,.076,t);
+  const wind=ease(-LEAD,-.09,t), squat=ease(-.78,-.17,t)-ease(-.07,.076,t);
   const f=clamp(t/HIT), up=ease(0,.57,t),rush=ease(.37,HIT,t);
   const u=Math.max(0,t-HIT),slow=ease(0,.16,u),through=ease(.14,1.46,u);
   const crush=ease(-.012,.035,t-HIT)-ease(.035,.19,u);
@@ -102,41 +105,47 @@ function intro(t){
   hero.root.position.set(x,y-.267*squat,z);
   const size=1-.407*up+.117*rush;
   hero.root.scale.set(size*(1+.15*squat+.23*crush),size*(1-.29*squat+.17*crush),size*(1-.27*crush));
-  const turn=ease(-LEAD,-.29,t);
-  hero.root.rotation.set(.18*squat-.34*up+.24*rush-2*pi*ease(.13,1.13,u),
+  const turn=ease(-LEAD,-.54,t);
+  hero.root.rotation.set(.18*squat+.27*up-.37*rush-2*pi*ease(.13,1.13,u),
     (-.28+Math.sin(time*.91)*.079)*(1-turn)+pi*turn+.14*Math.sin(pi*2*f),
     -.17*Math.sin(pi*2*f));
   sh.material.opacity=1-ease(0,.32,t);
   gate.g.position.y=5.83+.08*Math.sin(time*1.6)*(1-wind);
   gate.bricks.forEach(b=>b.visible=t<HIT+.042*b.userData.rad);
 
-  // Drop just behind one shoulder, widen on release, then close the gap.
-  const lens=1-.018*wind+.295*up+.18*rush-.41*slow-.047*through;
+  // Orbit from the launching shoulder to a three-quarter portrait. Climb
+  // over the opposite flank to put the wall back in view before contact.
+  const front=ease(.04,.78,t);
+  const bank=ease(.82,1.50,t);
+  const overhead=Math.sin(pi*bank);
+  const sweep=front-bank;
+  const yaw=.16*wind+2.72*front+2.76*bank+.2*ease(0,.075,u)+.443*ease(.07,.52,u);
+  const lens=1-.018*wind+.22*up+.21*rush-.38*slow-.032*through;
   camera.zoom=1/lens;
   camera.updateProjectionMatrix();
-  const dx=1.02*wind-1.81*ease(.07,1.08,t)+.79*ease(1.08,HIT,t);
-  const dist=8.36-2.28*wind+1.46*up-3.28*rush+.44*slow;
-  const recoil=Math.sin(68*u)*Math.exp(-11*u);
-  camera.position.set(x+dx+.106*recoil,
-    mix(3.15,1.32,wind)+(y-.919)*(.87*up)*(1-through)+through*7.83+.093*recoil,
-    z+dist+6.48*u*u);
-  const aimX=x+dx*.245;
+  const dist=8.36-2.2*wind-2.83*front+1.67*bank+.43*slow;
+  const pitch=.26*sweep+.79*overhead-.19*ease(1.16,HIT,t)*(1-through);
+  const radius=dist*Math.cos(pitch);
+  const recoil=Math.sin(61*u)*Math.exp(-13*u);
+  const baseY=mix(3.15,1.32,wind)+(y-.919)*(.87*up)*(1-through)+through*7.83;
+  camera.position.set(x+radius*Math.sin(yaw)+.062*recoil,
+    baseY+dist*Math.sin(pitch)+.04*recoil,
+    z+radius*Math.cos(yaw)+6.48*u*u);
   const aimY=mix(2.48,y+.56+.18*squat-.32*up-.04*rush,wind);
-  camera.lookAt(aimX,aimY,z);
-  // The lens lags behind the airborne sheep as it clears the wall.
+  camera.lookAt(x+.235*wind*(1-front)+.31*rush*(1-slow),aimY-.17*sweep,z);
   camera.rotateX(-Math.atan((.34*ease(.13,1.24,u)+.49*ease(1.47,2.14,u))*
     2*Math.tan(camera.fov*pi/360)*lens));
-  camera.rotateZ(-.083*wind+.2*ease(.03,.96,t)-.117*rush+.019*recoil);
+  camera.rotateZ(-.083*wind+.13*front-.17*overhead-.047*bank+.013*recoil);
   camera.updateMatrixWorld();
   tail.visible=t>0&&t<2.64;
   if(tail.visible) {
     for(let i=0;i<tail.count;i++){
       const j=i/tail.count;
       const [tx,ty,tz]=flight(t-j*(.24+.12*rush));
-      const a=i*2.4+time*5;
+      const a=i*2.4+t*5;
       const d=.14+j*.49;
       obj.position.set(tx+Math.sin(a)*d,ty+Math.cos(a)*d,tz+.32);
-      const gap=camera.position.z-obj.position.z;
+      const gap=camera.position.distanceTo(obj.position);
       obj.scale.setScalar((1-j)*.025*ease(.98,3.7,gap)*(1-ease(2.31,2.64,t)));
       obj.updateMatrix();tail.setMatrixAt(i,obj.matrix);
     }
@@ -191,7 +200,8 @@ function finish(t){
 }
 
 function render(){
-  const t=elapsed-LEAD;
+  const t=sceneTime(elapsed);
+  const clock=time+t-(elapsed-LEAD);
   sky.globalAlpha=1;
   if(t<3.77){
     const pan=.084*ease(-LEAD,-.08,t)-.03*ease(0,.42,t)+.115*ease(.69,1.57,t)+.27*ease(1.83,2.86,t);
@@ -215,13 +225,13 @@ function render(){
     splinters(t);
     if(final.visible){tail.visible=false;finish(t)}
     else intro(t);
-    hero.body.scale.y=1+.02*Math.sin(time*3);
-    hero.head.rotation.z=.062*Math.sin(time*1.7);
-    hero.eyes.forEach(e=>e.scale.y=1-.94*Math.max(0,Math.cos(time*1.83))**140);
-    hero.ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(-.17+.17*Math.sin(time*4+i)));
+    hero.body.scale.y=1+.02*Math.sin(clock*3);
+    hero.head.rotation.z=.062*Math.sin(clock*1.7);
+    hero.eyes.forEach(e=>e.scale.y=1-.94*Math.max(0,Math.cos(clock*1.83))**140);
+    hero.ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(-.17+.17*Math.sin(clock*4+i)));
     renderer.render(scene,camera);
   }
-  if(!flat&&!reduced.matches)weather(fx,S,t,time,seed);
+  if(!flat&&!reduced.matches)weather(fx,S,t,clock,seed);
 }
 function complete(){
   playing=false;stage.className=(flat?'flat ':'')+'done';
@@ -254,7 +264,7 @@ function frame(now){
   if(reduced.matches||flat)return;
   time+=delta;
   if(elapsed>=0)elapsed+=delta;
-  if(playing&&elapsed>=6.55+LEAD)complete();
+  if(playing&&sceneTime(elapsed)>=6.55)complete();
   render();
 }
 function fallback(){
