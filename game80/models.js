@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {random} from './sky.js';
+import {random,ease} from './sky.js';
 
 const tau=Math.PI*2;
 export function group(parent,x=0,y=0,z=0) {
@@ -102,7 +102,9 @@ export function landscape(p){
   const r=random(812),pine=[],trunks=[],bulbs=[],lamps=[];
   for(const s of [-1,1]){
     for(let i=0;i<48;i++){
-      const z=2-i*.8, x=s*((10-z)*(.216+r()*.17)+.15),
+      // Leave room for the camera to swing past the right side of the launch.
+      const clearance=s>0 ? 3.6*(1-ease(4,9,i)) : 0;
+      const z=2-i*.8, x=s*((10-z)*(.216+r()*.17)+.15+clearance),
         h=(1.9+2*r())*(1-i*.009);
       trunks.push([0x382633,x,.55,z,.18,1.1,.18]);
       for(let j=0;j<4;j++) {

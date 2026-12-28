@@ -1,5 +1,17 @@
 import {random,clamp,glow,ease} from './sky.js';
-export const LEAD=.82, HIT=1.54;
+export const LEAD=1.12, HIT=1.54;
+const SLOW_SECONDS=.30, RATE=.25;
+const DELAY=SLOW_SECONDS*(1-RATE);
+
+// Map real seconds to the common clock for the flight, debris and effects.
+// AudioContext uses real time, so schedule each cue with the inverse map.
+export function sceneTime(elapsed){
+  const t=elapsed-LEAD;
+  return t-Math.min(SLOW_SECONDS,Math.max(0,t-HIT))*(1-RATE);
+}
+function cue(t){
+  return LEAD+t+Math.min(DELAY,Math.max(0,t-HIT)*(1/RATE-1));
+}
 const tau=Math.PI*2,r=random(505);
 const flakes=Array.from({length:190},()=>[r(),r(),r()*1.8+.5,r()*6]);
 const rays=Array.from({length:188},(_,i)=>{
@@ -36,8 +48,8 @@ export function firework(c,x,y,age,radius,color,seed) {
 export function velocity(c,w,t,focus,goal){
   if(t<=-LEAD||t>HIT+.55)return;
   c.save();c.globalCompositeOperation='lighter';
-  if(t<1.31){
-    const charge=ease(-.7,0,t)*(1-ease(.79,1.31,t));
+  if(t<.18&&goal[2]){
+    const charge=ease(-.91,-.05,t)*(1-ease(0,.18,t));
     c.globalAlpha=.86*charge;
     glow(c,goal[0],goal[1],61,'#ffb02e');
     c.globalAlpha=1;
@@ -58,7 +70,9 @@ export function velocity(c,w,t,focus,goal){
   }
   if(t<HIT){
     const f=t/HIT,force=f*f*f;
-    c.translate(goal[0],goal[1]);
+    // The wall goes behind the lens during the orbit.
+    const track=goal[2]?ease(1.29,1.49,t):0;
+    c.translate(focus[0]*(1-track)+goal[0]*track,focus[1]*(1-track)+goal[1]*track);
     for(const [x,y,s,k] of rays){
       const phase=(s+f*.58+force*1.48)%1;
       const depth=145+phase*phase*730;
@@ -72,7 +86,7 @@ export function velocity(c,w,t,focus,goal){
     }
   }else{
     const a=(t-HIT)/.55;
-    c.translate(0,535);c.globalAlpha=1-a;
+    c.translate(goal[0],goal[1]);c.globalAlpha=1-a;
     const d=100+Math.pow(a,.74)*650;
     c.strokeStyle='#ffe5a0';
     for(const q of [1,.78]){
@@ -120,22 +134,6 @@ export function weather(c,w,t,time,seed){
     firework(c,-R*.36,302,u-.68,R*.193,'#fc9c53',seed);
     firework(c,R*.35,271,u-1.45,R*.22,'#ff6657',seed+2);
   }
-  if(t>3.77&&t<5.76){
-    c.save();
-    const n=ease(3.77,3.91,t)*(1-ease(5.14,5.76,t));
-    c.globalAlpha=n;
-    c.translate(0,782);
-    const k=Math.min(w/450,1)*(1+.18*Math.max(0,1-Math.abs(t-4.44)*7));
-    c.scale(k,k);
-    c.fillStyle='#ffe6ab';c.shadowColor='#fbab47';c.shadowBlur=12;
-    c.font='32px Georgia,serif';c.textAlign='center';
-    c.fillText(t<4.34?'2,026 匹':'2,027 匹',0,0);
-    for(const s of [-1,1]){
-      c.fillRect(s*76,-11,s*37,1);
-      c.beginPath();c.arc(s*74,-11,2,0,tau);c.fill();
-    }
-    c.restore();
-  }
   // Powder from the take-off and landing.
   for(const start of [0,4.34]){
     const a=(t-start)/.63;
@@ -149,7 +147,7 @@ export function weather(c,w,t,time,seed){
     }
     c.restore();
   }
-  const flash=Math.max(0,.67*Math.max(0,1-Math.abs(t-HIT-.05)*12),1-Math.abs(t-3.77)*3.6);
+  const flash=Math.max(0,.38*Math.max(0,1-Math.abs(t-HIT-.009)*70),1-Math.abs(t-3.77)*3.6);
   if(flash>0){c.fillStyle='rgba(255,239,192,'+flash+')';c.fillRect(-w/2,0,w,1000)}
 }
 
@@ -185,16 +183,16 @@ export function soundTrack(){
     },
     play(){
       if(!ctx)return;
-      ctx.resume();wind();tone(148,.06,.78,.17,230,'triangle');
+      ctx.resume();wind();tone(148,.06,LEAD-.04,.17,230,'triangle');
       tone(415,LEAD,.51,.155,1250);
       tone(295,LEAD+.59,.87,.135,1480,'triangle');
       for(const t of [HIT,2.17,2.54,3.04,4.93,5.27]){
-        tone(141,LEAD+t,.72,.44,34);
-        for(let i=0;i<20;i++)tone(2300+r()*1900,LEAD+t+r()*.34,.1,.017,600,'triangle');
+        tone(141,cue(t),.72,.44,34);
+        for(let i=0;i<20;i++)tone(2300+r()*1900,cue(t)+r()*.34,.1,.017,600,'triangle');
       }
-      tone(228,LEAD+4.3,.33,.29,60);
-      tone(1047,LEAD+4.34,.73,.16);tone(1319,LEAD+4.46,.6,.09);
-      [523,587,784,880,1047,1568].forEach((n,i)=>tone(n,LEAD+5.2+i*.23,1.63,.146));
+      tone(228,cue(4.3),.33,.29,60);
+      tone(1047,cue(4.34),.73,.16);tone(1319,cue(4.46),.6,.09);
+      [523,587,784,880,1047,1568].forEach((n,i)=>tone(n,cue(5.2+i*.23),1.63,.146));
     }
   };
 }
