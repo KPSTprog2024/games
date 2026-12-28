@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 162">
+<defs>
+ <linearGradient id="wing" x2="0" y2="1"><stop stop-color="#9784f6"/><stop offset="1" stop-color="#5f54ba"/></linearGradient>
+ <linearGradient id="chest" x2="0" y2="1"><stop stop-color="#fffff1"/><stop offset="1" stop-color="#ffd792"/></linearGradient>
+ <path id="star" d="M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3Z"/>
+</defs>
+<g stroke="#252052" stroke-linejoin="round" stroke-width="3">
+<path fill="#eb674e" d="M55 98Q29 93 8 103L22 109 11 122Q36 123 66 107Z"/>
+<path fill="url(#wing)" d="M45 84Q26 141 81 140T121 84"/>
+<ellipse fill="url(#chest)" cx="83" cy="116" rx="33" ry="24"/>
+<path fill="url(#wing)" d="M48 91Q17 112 38 130Q57 131 62 100M119 92Q139 102 145 69Q155 74 151 91Q148 114 110 118"/>
+<path fill="#f56b51" d="M40 83Q81 102 125 82L124 97Q82 118 40 98Z"/>
+<circle cx="83" cy="104" r="7" fill="#ffce54"/>
+<path fill="url(#wing)" d="M38 38Q28 34 23 18Q39 18 56 25Q82 14 109 25Q125 18 141 18Q138 34 128 39C151 80 116 97 82 97S14 78 38 38Z"/>
+<path fill="#fff7df" stroke="none" d="M82 54C52 14 17 65 50 83Q81 101 115 83C144 66 113 15 82 54Z"/>
+<path fill="#ffc955" d="M73 70 82 82 92 70 82 65Z"/>
+<g stroke-width="4"><circle cx="58" cy="60" r="21" fill="#fffdf3"/><circle cx="106" cy="60" r="21" fill="#fffdf3"/><path d="M79 59Q82 56 85 59" fill="none"/></g>
+<g fill="#261e4e" stroke="none"><ellipse cx="60" cy="59" rx="7.5" ry="10"/><ellipse cx="104" cy="59" rx="7.5" ry="10"/></g>
+<g fill="white" stroke="none"><circle cx="58" cy="55" r="3"/><circle cx="102" cy="55" r="3"/></g>
+<path d="M46 75h8m56 0h8" stroke="#ffa68a" stroke-width="4" stroke-linecap="round"/>
+<path fill="#6051be" d="M47 31Q52 13 66 11Q85 9 106 3L99 16Q114 19 119 31Q77 23 47 31Z"/>
+<path fill="#ffcb55" d="M46 31Q83 22 118 31L119 36Q78 29 45 37Z"/>
+<path fill="#08ad9e" d="M21 125 83 133 144 125 138 150 83 158 27 150Z"/>
+<path fill="#fff9dc" d="M25 116Q63 117 83 131Q100 118 141 116L136 144Q96 145 83 153Q70 145 30 144Z"/>
+<path fill="none" d="M83 131v22M34 125Q60 125 75 134M130 125Q113 125 92 134" stroke-width="2" stroke="#c39a72"/>
+<path fill="url(#wing)" d="M30 112Q57 110 56 125Q42 137 30 121Z"/>
+<path d="m133 105 19-54" stroke="#f3b849" stroke-width="5" stroke-linecap="round"/>
+<use href="#star" fill="#ffd857" stroke="none" transform="translate(153 45) scale(1.5)"/>
+<use href="#star" fill="#fffacd" stroke="none" transform="translate(153 45) scale(.7)"/>
+</g></svg>
