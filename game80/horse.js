@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {group,shadow} from './models.js?v=2';
+import {group,shadow} from './models.js?v=3';
 
 // The blue ink and pale cuts of game55, sculpted as tapered, elliptical strokes.
 // Each knot is [x, y, z, radius in profile, optional depth radius].
@@ -75,7 +75,8 @@ export function restingHorse(parent){
     stroke(ear,blue,[[.029,.05,.048,0],[.044,.121,.048,.014],[.1,.242,.018,0]]);
   }
   stroke(head,deep,[[-.141,.147,.082,0],[.014,.18,.118,.083],[.18,.105,.122,.051],[.261,.008,.135,0]]);
-  return {root,animate(time,launch){
+  const eye=group(head,.08,-.09,.23);
+  return {root,eye,animate(time,launch){
     chest.scale.y=1+Math.sin(time*1.9)*.012;
     head.rotation.z=-.265+.032*Math.cos(time*1.9);
     ears[0].rotation.z=-.28;

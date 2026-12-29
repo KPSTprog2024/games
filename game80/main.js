@@ -1,9 +1,10 @@
+import {inSplit,splitViews} from './views.js?v=4';
 import * as T from './vendor/three.module.min.js';
 import {sceneSky,random,clamp,ease,glow} from './sky.js';
 import {group,sheep,landscape,wall,shadow} from './models.js?v=3';
-import {makeFlock} from './flock.js';
-import {restingHorse} from './horse.js';
-import {weather,soundTrack,HIT,LEAD,velocity,sceneTime} from './effects.js?v=3';
+import {makeFlock} from './flock.js?v=4';
+import {restingHorse} from './horse.js?v=4';
+import {weather,soundTrack,HIT,LEAD,velocity,sceneTime,REVEAL} from './effects.js?v=4';
 
 const $=id=>document.getElementById(id),stage=$('stage'),play=$('play'),sound=$('sound');
 const sky=$('sky').getContext('2d'),fx=$('lights').getContext('2d');
@@ -11,7 +12,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const score=soundTrack(),r=random(2027),pi=Math.PI;
 const mix=(a,b,t)=>a+(b-a)*t;
 let w,h,W,H,S,night,day,dawn,renderer,camera,scene,run,final,hero,horse,gate,lamps,sh,ground,
-  herd,splinters,tail,sun,seed=1,flat=false,playing=false,elapsed=-1,time=0;
+  herd,views,splinters,tail,sun,seed=1,flat=false,playing=false,elapsed=-1,time=0;
 function init(){
   renderer=new T.WebGLRenderer({canvas:$('world'),alpha:true,antialias:true,powerPreference:'high-performance'});
   scene=new T.Scene();
@@ -65,6 +66,7 @@ function init(){
   };
   tail=new T.InstancedMesh(new T.OctahedronGeometry(),new T.MeshBasicMaterial({color:0xffdb75}),125);
   tail.frustumCulled=false;scene.add(tail);
+  views=splitViews({renderer,scene,sky,fx,hero,horse,gate,shards,tail});
 }
 
 function resize(){
@@ -72,9 +74,12 @@ function resize(){
   const dpr=Math.min(devicePixelRatio,2,Math.sqrt(1700000/(w*h)));
   W=Math.round(w*dpr);H=Math.round(h*dpr);S=W/H*1000;
   for(const c of [sky,fx]){c.canvas.width=W;c.canvas.height=H}
-  night=sceneSky(W,H,false);day=sceneSky(W,H,true);dawn=sceneSky(W,H,true,0);
+  night=sceneSky(W,H,false);
+  const span=W+Math.ceil(.25*H);
+  day=sceneSky(span,H,true);dawn=sceneSky(span,H,true,0);
   if(!flat){
     renderer.setSize(W,H,false);camera.aspect=W/H;
+    views.resize(W,H);
     horse.root.scale.setScalar(.91);horse.root.position.x=-Math.min(2.52,4.36*Math.max(.45,camera.aspect));
     camera.fov=T.MathUtils.radToDeg(2*Math.atan(.445*Math.max(1,.45/camera.aspect)));
     camera.updateProjectionMatrix();
@@ -113,18 +118,15 @@ function intro(t){
   gate.g.position.y=5.83+.08*Math.sin(time*1.6)*(1-wind);
   gate.bricks.forEach(b=>b.visible=t<HIT+.042*b.userData.rad);
 
-  // Orbit from the launching shoulder to a three-quarter portrait. Climb
-  // over the opposite flank to put the wall back in view before contact.
-  const front=ease(.04,.78,t);
-  const bank=ease(.82,1.50,t);
-  const overhead=Math.sin(pi*bank);
-  const sweep=front-bank;
-  const yaw=.16*wind+2.72*front+2.76*bank+.2*ease(0,.075,u)+.443*ease(.07,.52,u);
+  // The wide shot goes from the wind-up to the second half of impact.
+  // Four dedicated cameras take over between those two shots.
+  const after=t>=HIT;
+  const yaw=after?5.84+.443*ease(.07,.52,u):.16*wind;
   const lens=1-.018*wind+.22*up+.21*rush-.38*slow-.032*through;
   camera.zoom=1/lens;
   camera.updateProjectionMatrix();
-  const dist=8.36-2.2*wind-2.83*front+1.67*bank+.43*slow;
-  const pitch=.26*sweep+.79*overhead-.19*ease(1.16,HIT,t)*(1-through);
+  const dist=after?5+.43*slow:8.36-2.2*wind;
+  const pitch=after?-.19*(1-through):0;
   const radius=dist*Math.cos(pitch);
   const recoil=Math.sin(61*u)*Math.exp(-13*u);
   const baseY=mix(3.15,1.32,wind)+(y-.919)*(.87*up)*(1-through)+through*7.83;
@@ -132,10 +134,10 @@ function intro(t){
     baseY+dist*Math.sin(pitch)+.04*recoil,
     z+radius*Math.cos(yaw)+6.48*u*u);
   const aimY=mix(2.48,y+.56+.18*squat-.32*up-.04*rush,wind);
-  camera.lookAt(x+.235*wind*(1-front)+.31*rush*(1-slow),aimY-.17*sweep,z);
+  camera.lookAt(x+.235*wind*(after?0:1)+.31*rush*(1-slow),aimY,z);
   camera.rotateX(-Math.atan((.34*ease(.13,1.24,u)+.49*ease(1.47,2.14,u))*
     2*Math.tan(camera.fov*pi/360)*lens));
-  camera.rotateZ(-.083*wind+.13*front-.17*overhead-.047*bank+.013*recoil);
+  camera.rotateZ(after ? .013*recoil : -.083*wind);
   camera.updateMatrixWorld();
   tail.visible=t>0&&t<2.64;
   if(tail.visible) {
@@ -151,8 +153,9 @@ function intro(t){
     }
     tail.instanceMatrix.needsUpdate=true;
     const [a,b,ok]=project(hero.root.position);
-    if(ok)glow(fx,a,b,134,'#ffbd3648');
+    if(ok&&!inSplit(t))glow(fx,a,b,134,'#ffbd3648');
   }
+  if(inSplit(t))return;
   if(!reduced.matches)velocity(fx,S,t,project(hero.root.position),project(gate.g.position));
   fx.globalCompositeOperation='lighter';
   for(const l of lamps){
@@ -161,36 +164,81 @@ function intro(t){
   }
   fx.globalCompositeOperation='source-over';
 }
+// Accelerate for the first and last tenth, cruising between digit centres.
+function flyAcross(q){
+  q=clamp(q);
+  if(q<.1)return q*q/.18;
+  if(q>.9)return 1-(1-q)**2/.18;
+  return (q-.05)/.9;
+}
 function finish(t){
   if(camera.zoom!==1){camera.zoom=1;camera.updateProjectionMatrix()}
   const {x,z}=herd.last;
-  const pull=ease(4.65,6.55,t),fall=clamp((t-3.77)/.57);
+  const lift=ease(4.57,5.36,t),fall=clamp((t-3.77)/.57);
   const bounce=Math.max(0,t-4.34);
   hero.root.rotation.set(0,.15*Math.sin(time*2),0);
   hero.root.scale.setScalar(.185);
   hero.root.position.set(x,.172+(1-fall*fall)*.9+Math.sin(Math.min(1,bounce/.31)*pi)*.07,z);
   herd.phase.value=time;
-  herd.near.visible=pull<.54;
-  const pitch=mix(.28,1.00,Math.sqrt(pull));
-  const endDistance=46/(2*Math.tan(camera.fov*pi/360)*Math.min(.69,camera.aspect));
-  const dist=1.41*Math.pow(endDistance/1.41,pull);
-  const move=(dist-1.41)/(endDistance-1.41);
-  const cx=mix(x,0,move),cz=mix(z,-4.92,move);
-  const cy=mix(.212,0,move);
-  camera.position.set(cx,cy+dist*Math.sin(pitch),cz+dist*Math.cos(pitch));
-  camera.lookAt(cx,cy,cz);
+  herd.near.visible=lift<.77;
+  const slide=flyAcross((t-5.35)/1.86);
+  const flip=ease(7.18,REVEAL,t);
+  const recenter=ease(.18,.71,flip);
+  const pitch=mix(.28,1.34,lift)-.34*flip-2*pi*flip;
+  const roll=.065*Math.sin(lift*pi)-.098*Math.sin(slide*pi)+.15*Math.sin(flip*2*pi);
+  const tan=2*Math.tan(camera.fov*pi/360);
+  const scanDistance=Math.max(17.6,10.55/camera.aspect)/tan;
+  const endDistance=46/(tan*Math.min(.69,camera.aspect));
+  const zoom=1.41*(scanDistance/1.41)**lift;
+  const dist=mix(zoom,endDistance,recenter);
+  const cx=mix(mix(x,15-30*slide,lift),0,recenter);
+  const cz=mix(mix(z,0,lift),-4.92,recenter);
+  // The drone follows the flock low, then pitches through a full backward
+  // somersault. Finish the climb while looking at the sky, out of sight.
+  const pathPitch=mix(mix(.28,1.34,lift),1,recenter);
+  camera.position.set(cx,.212*(1-lift)+dist*Math.sin(pathPitch)+8*Math.sin(flip*pi),
+    cz+dist*Math.cos(pathPitch)-7*Math.sin(flip*2*pi));
+  camera.rotation.set(-pitch,0,roll);
   camera.updateMatrixWorld();
+  // Keep the far edge of the snow and the sky together during the loop.
+  // Both panoramas have extra width so banking never exposes a corner.
   const [,horizon]=project(new T.Vector3(0,0,-8.1));
-  // Tie the far edge of the field to the moving camera.
-  const top=Math.min(443,horizon-9);
-  sky.save();sky.setTransform(H/1000,0,0,H/1000,W/2,0);
-  const floor=sky.createLinearGradient(0,top-18,0,993);
-  floor.addColorStop(0,'#78487000');floor.addColorStop(.027,'#6c5975');
-  floor.addColorStop(.23,'#263758');floor.addColorStop(.78,'#162844');floor.addColorStop(1,'#08152f');
-  sky.fillStyle=floor;sky.fillRect(-S/2,top-18,S,1050-top);sky.restore();
-  const [u,v]=project(hero.root.position);
+  const span=day.width*1000/H;
+  sky.save();sky.setTransform(H/1000,0,0,H/1000,W/2,H/2);
+  sky.rotate(-roll);
+  if(flip>0 && flip<.72){
+    const inverted=pitch<-pi/2;
+    if(inverted)sky.rotate(pi);
+    const edge=inverted?((pi+pitch)/tan)*1000:-354+flip*4800;
+    sky.fillStyle='#101737';sky.fillRect(-span,-900,2*span,1800);
+    const layer=inverted?dawn:day;
+    sky.drawImage(layer,-span/2,edge-500,span,1000);
+    const floor=sky.createLinearGradient(0,edge,0,edge+840);
+    floor.addColorStop(0,'#26375800');floor.addColorStop(.083,'#263758');
+    floor.addColorStop(1,'#08152f');
+    sky.fillStyle=floor;sky.fillRect(-span,edge,2*span,2900);
+    for(let i=0;i<320;i++){
+      const px=Math.sin(i*781.31)*span,py=edge-502-(i*77.13)%2000;
+      sky.fillStyle=i%4?'#fff5dcaa':'#ffd470';
+      sky.fillRect(px,py,i%3+1,1.7);
+    }
+  }else{
+    const top=flip>0?-65-(1-flip)*8800:Math.min(443,horizon-9)-500;
+    if(flip>0||lift>.8){
+      sky.globalAlpha=ease(.8,1,lift);
+      sky.drawImage(day,-span/2,top-507,span,1000);
+      sky.globalAlpha=1;
+    }
+    const floor=sky.createLinearGradient(0,top-18,0,top+Math.max(560,500-top));
+    floor.addColorStop(0,'#78487000');floor.addColorStop(.027,'#6c5975');
+    floor.addColorStop(.23,'#263758');floor.addColorStop(.78,'#162844');floor.addColorStop(1,'#08152f');
+    sky.fillStyle=floor;sky.fillRect(-span,top-18,2*span,1100-top);
+  }
+  sky.restore();
+  const [u,v,visible]=project(hero.root.position);
+  if(!visible||Math.abs(u)>S/2+100||Math.abs(v-500)>600)return;
   fx.globalCompositeOperation='lighter';
-  if(t>=4.34)glow(fx,u,v,65-46*pull,'#ffa51caa');
+  if(t>=4.34)glow(fx,u,v,65-46*lift,'#ffa51caa');
   const a=clamp(bounce*1.76);
   if(a>0&&a<1){
     fx.strokeStyle='rgba(255,219,112,'+(1-a)+')';fx.lineWidth=2;
@@ -203,7 +251,7 @@ function render(){
   const t=sceneTime(elapsed);
   const clock=time+t-(elapsed-LEAD);
   sky.globalAlpha=1;
-  if(t<3.77){
+  if(t<3.77&&!inSplit(t)){
     const pan=.084*ease(-LEAD,-.08,t)-.03*ease(0,.42,t)+.115*ease(.69,1.57,t)+.27*ease(1.83,2.86,t);
     sky.drawImage(night,0,H*pan);
     if(pan>0){
@@ -211,10 +259,9 @@ function render(){
       g.addColorStop(0,'#01071b');g.addColorStop(1,'#050d26');
       sky.fillStyle=g;sky.fillRect(0,0,W,H*pan+1);
     }
-  }else {
-    const rise=ease(5.22,6.47,t);
-    sky.drawImage(dawn,0,-H*.072);
-    sky.globalAlpha=rise;sky.drawImage(day,0,-H*.072);sky.globalAlpha=1;
+  }else if(t>=3.77&&(flat||t<5.36)){
+    const layer=flat?day:dawn;
+    sky.drawImage(layer,(W-layer.width)/2,-H*.072);
     sky.fillStyle='#162844';sky.fillRect(0,H*.927,W,H*.074);
   }
   fx.setTransform(H/1000,0,0,H/1000,W/2,0);
@@ -227,9 +274,10 @@ function render(){
     else intro(t);
     hero.body.scale.y=1+.02*Math.sin(clock*3);
     hero.head.rotation.z=.062*Math.sin(clock*1.7);
-    hero.eyes.forEach(e=>e.scale.y=1-.94*Math.max(0,Math.cos(clock*1.83))**140);
+    hero.eyes.forEach(e=>e.scale.y=1-.94*Math.max(Math.max(0,Math.cos(clock*1.83))**140,ease(HIT-.08,HIT,t)-ease(HIT+.035,HIT+.118,t)));
     hero.ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(-.17+.17*Math.sin(clock*4+i)));
-    renderer.render(scene,camera);
+    if(inSplit(t))views.draw(t);
+    else renderer.render(scene,camera);
   }
   if(!flat&&!reduced.matches)weather(fx,S,t,clock,seed);
 }
@@ -242,7 +290,7 @@ function complete(){
 function start(){
   if(playing)return;
   if(flat||reduced.matches){
-    elapsed=7+LEAD;complete();render();play.hidden=true;return;
+    elapsed=REVEAL+LEAD+1;complete();render();play.hidden=true;return;
   }
   elapsed=0;playing=true;last=0;seed++;
   stage.className='playing';play.disabled=true;
@@ -264,7 +312,7 @@ function frame(now){
   if(reduced.matches||flat)return;
   time+=delta;
   if(elapsed>=0)elapsed+=delta;
-  if(playing&&sceneTime(elapsed)>=6.55)complete();
+  if(playing&&sceneTime(elapsed)>=REVEAL)complete();
   render();
 }
 function fallback(){
