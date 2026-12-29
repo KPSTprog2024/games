@@ -1,9 +1,9 @@
 import {inSplit,splitViews} from './views.js?v=4';
 import * as T from './vendor/three.module.min.js';
 import {sceneSky,random,clamp,ease,glow} from './sky.js';
-import {group,sheep,landscape,wall,shadow} from './models.js?v=3';
+import {group,sheep,landscape,wall,shadow} from './models.js?v=5';
 import {makeFlock} from './flock.js?v=4';
-import {restingHorse} from './horse.js?v=4';
+import {restingHorse} from './horse.js?v=5';
 import {weather,soundTrack,HIT,LEAD,velocity,sceneTime,REVEAL} from './effects.js?v=4';
 
 const $=id=>document.getElementById(id),stage=$('stage'),play=$('play'),sound=$('sound');
@@ -106,8 +106,8 @@ function intro(t){
   const u=Math.max(0,t-HIT),slow=ease(0,.16,u),through=ease(.14,1.46,u);
   const crush=ease(-.012,.035,t-HIT)-ease(.035,.19,u);
   const [x,y,z]=flight(t);
-  horse.animate(time,ease(-LEAD,-.67,t)-ease(-.67,-.46,t));
   hero.root.position.set(x,y-.267*squat,z);
+  horse.animate(time,ease(-1.2,-.55,t)-ease(HIT+.45,HIT+1.35,t),hero.root.position);
   const size=1-.407*up+.117*rush;
   hero.root.scale.set(size*(1+.15*squat+.23*crush),size*(1-.29*squat+.17*crush),size*(1-.27*crush));
   const turn=ease(-LEAD,-.54,t);
@@ -273,8 +273,11 @@ function render(){
     if(final.visible){tail.visible=false;finish(t)}
     else intro(t);
     hero.body.scale.y=1+.02*Math.sin(clock*3);
-    hero.head.rotation.z=.062*Math.sin(clock*1.7);
-    hero.eyes.forEach(e=>e.scale.y=1-.94*Math.max(Math.max(0,Math.cos(clock*1.83))**140,ease(HIT-.08,HIT,t)-ease(HIT+.035,HIT+.118,t)));
+    const focus=ease(-.98,-.53,t)-ease(HIT+.16,HIT+.54,t);
+    const brace=ease(HIT-.26,HIT,t)-ease(HIT+.07,HIT+.16,t);
+    const blink=Math.max(0,Math.cos(clock*1.83))**140*(1-focus);
+    hero.head.rotation.z=.062*Math.sin(clock*1.7)*(1-focus);
+    hero.expression(focus,brace,Math.max(blink,ease(HIT-.046,HIT,t)-ease(HIT+.04,HIT+.128,t)));
     hero.ears.forEach((e,i)=>e.rotation.z=(i?1:-1)*(-.17+.17*Math.sin(clock*4+i)));
     if(inSplit(t))views.draw(t);
     else renderer.render(scene,camera);

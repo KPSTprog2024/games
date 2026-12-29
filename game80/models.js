@@ -41,7 +41,7 @@ export function sheep(parent){
   }
   batch(body,new T.SphereGeometry(1,13,10),wool);
   oval(body,0xfffdf0,0,-.14,-.92,.206,.197,.2);
-  const curls=[],locks=[];
+  const curls=[],locks=[],brows=[],smile=group(head);
   for(const s of [-1,1]){
     for(const f of [-1,1]){
       oval(body,0x492638,s*.337,-.665,f*.376,.132,.245,.131);
@@ -57,6 +57,12 @@ export function sheep(parent){
     }
     const eye=group(head,s*.206,.004,.504);
     eyes.push(eye);
+    // The inner ends dip towards the nose as the sheep braces.
+    const brow=group(head,s*.206,.108,.525);
+    const arc=new T.QuadraticBezierCurve3(new T.Vector3(-s*.094,-.05,.045),
+      new T.Vector3(0,.005,.009),new T.Vector3(s*.094,.042,-.057));
+    mesh(brow,new T.TubeGeometry(arc,12,.023,7,false),0x311521,0,0,0);
+    brows.push(brow);
     oval(eye,0x170f20,0,0,0,.063,.092,.05);
     oval(eye,lamp,-.015,.032,.046,.022,.021,.012);
     oval(head,0xef887a,s*.307,-.101,.429,.081,.041,.031).rotation.y=s*.6;
@@ -67,8 +73,11 @@ export function sheep(parent){
   oval(head,0xffcc99,0,-.202,.417,.277,.179,.197);
   for(const s of [-1,1]){
     const curve=new T.QuadraticBezierCurve3(new T.Vector3(0,-.184,.616),new T.Vector3(s*.04,-.258,.617),new T.Vector3(s*.104,-.207,.601));
-    mesh(head,new T.TubeGeometry(curve,10,.009,6,false),0x55262b,0,0,0);
+    mesh(smile,new T.TubeGeometry(curve,10,.009,6,false),0x55262b,0,0,0);
   }
+  const lip=new T.QuadraticBezierCurve3(new T.Vector3(-.109,-.24,.593),
+    new T.Vector3(0,-.19,.644),new T.Vector3(.109,-.24,.593));
+  const setMouth=mesh(head,new T.TubeGeometry(lip,16,.015,7,false),0x502132,0,0,0);
   for(let i=0;i<34;i++){
     const a=i*2.4,k=Math.sqrt(i/34),size=.145+r()*.062;
     locks.push([i%2?0xfffceb:0xfff2ce,.456*k*Math.cos(a),.58-k*.19,.18+.34*k*Math.sin(a),size,size,size]);
@@ -80,7 +89,22 @@ export function sheep(parent){
   oval(body,metal,0,-.44,.797,.137,.129,.13);
   oval(body,0x702e14,0,-.476,.92,.026,.027,.012);
   for(let i=0;i<2;i++)cube(body,0xc90d22,.6+i*.1,-.34+i*.106,.34,.5,.132,.082).rotation.z=-.44+i*.43;
-  return {root,body,head,eyes,ears};
+  function expression(focus,brace,blink){
+    head.rotation.x=.075*focus+.177*brace;
+    eyes.forEach((eye,i)=>{
+      const sign=i?1:-1;
+      eye.rotation.z=sign*.35*focus;
+      eye.scale.y=(1-.29*focus)*(1-.94*blink);
+      const brow=brows[i];
+      brow.visible=focus>.01;
+      brow.scale.setScalar(focus);
+      brow.position.y=.146-.042*focus-.024*brace;
+      ears[i].rotation.y=sign*.48*focus;
+    });
+    smile.visible=focus<.48;
+    setMouth.visible=!smile.visible;
+  }
+  return {root,body,head,eyes,ears,expression};
 }
 
 export function texture(draw,size=256) {
