@@ -1,0 +1,261 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf1dc"><title>オセロ仙人の道場</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf3e0;color:#203f39;font: bold 16px/1.45 "Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at top,#fffbeb,transparent 80%),repeating-radial-gradient(circle at 0 0,#dcba7918 0 1px,transparent 1px 7px)}
+#hills{position:fixed;bottom:0;width:100%;z-index:-1;opacity:.72}
+button{font:inherit;color:inherit;background:#fffaf0;border:1px solid #d5c6a5;border-radius:13px;box-shadow:0 3px #cdbf9d;cursor:pointer;touch-action:manipulation;min-height:40px;padding:4px 10px}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:disabled{cursor:default;opacity:.55}
+header,.row,.label,.power,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{height:62px;max-width:1080px;padding:0 14px;margin:auto}header button{font-size:14px}h1,h2,h3,p{margin:0}h1{font:900 clamp(16px,3.2vw,27px) serif;letter-spacing:.03em}h1:before{content:'道';display:inline-block;transform:rotate(-7deg);background:#bc4328;color:white;border:3px double #fff2d2;border-radius:6px;padding:2px;margin-right:6px;font-size:.89em}
+#user{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:1060px;margin:auto;min-height:calc(100svh - 65px);display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;gap:4%;padding:10px 20px 28px}
+#left{width:min(52vw,calc(100svh - 175px),565px);min-width:270px}
+.label{font-size:14px;margin-bottom:6px}.label span{background:#fff8e6;border-radius:20px;padding:3px 10px}
+.power{font-size:14px;gap:6px;margin:6px 0}.power strong{font-size:21px}.bar{flex:1;background:#d6ccb7;height:12px;border-radius:7px;overflow:hidden}.bar i{display:block;background:#243634;height:100%;border-radius:7px;transition:width .38s}.bar:first-of-type i{margin-left:auto}.bar:last-of-type i{background:white;border:1px solid #b8aa8e}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;background:linear-gradient(125deg,#238368,#10614f);border:6px solid #a36b39;outline:2px solid #603f28;box-shadow:0 7px #603f28,0 13px 18px #32200840,inset 0 0 20px #002b29;border-radius:10px;overflow:hidden;margin:2px}
+.cell{position:relative;display:grid;place-items:center;min-height:0;padding:0;border-radius:0;border:none;box-shadow:inset 0 0 0 .65px #063e35;background:none;cursor:default}
+.cell:disabled{opacity:1}.cell.dot:before{content:'';position:absolute;width:13%;height:13%;background:#c3ead5aa;border-radius:50%}
+.stone,.badge{position:absolute;width:82%;height:82%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 22%,#536060,#172020 45%,#060c0d 79%);box-shadow:inset 0 1px 2px #ffffff55,0 3px 3px #06292199}
+.white{background:radial-gradient(circle at 32% 22%,white,#fcfbef 49%,#c3c7bb 88%)}.locked:after{content:'';position:absolute;bottom:3%;right:3%;width:32%;height:36%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M5 10V7a5 5 0 0 1 10 0v3' fill='none' stroke='%23804a12' stroke-width='4'/%3E%3Crect x='1' y='9' width='18' height='12' rx='3' fill='%23ffce54' stroke='%23804a12'/%3E%3Cpath d='M10 13v5' stroke='%23804a12' stroke-width='3'/%3E%3C/svg%3E") center/contain no-repeat}
+.badge{background:#ffe088;color:#4e361d;border:2px solid #fff6bf;width:78%;height:78%;font:bold clamp(14px,3vmin,23px) sans-serif;animation:glow 2s infinite;cursor:pointer}.badge small{position:absolute;right:-18%;top:-18%;background:white;color:#bc4225;border-radius:50%;padding:1px 3px}
+.last{outline:3px solid #ffe175}.danger{outline:3px solid #fa755b}.place{animation:pop .35s}.flip{animation:flip .42s}.burst:after{content:'✦';position:absolute;z-index:3;color:#ffe085;font-size:32px;text-shadow:0 0 9px orange;animation:burst .85s both}.bad:after{content:'⚡';color:#ff7253}
+@keyframes glow{50%{box-shadow:0 0 11px #ffda71}}@keyframes pop{from{transform:scale(1.5)}}@keyframes flip{0%{transform:rotateY(0);background:var(--old)}49%{transform:rotateY(90deg);background:var(--old)}50%{transform:rotateY(90deg)}100%{transform:rotateY(180deg)}}@keyframes burst{to{transform:translateY(-24px) scale(2);opacity:0}}
+section{display:grid;gap:15px;min-width:0}.chapter{color:#ad4327;font-size:14px;letter-spacing:.06em}h2{font-size:clamp(21px,3.2vw,31px)}
+#talk{display:flex;align-items:center;gap:10px}#sage{width:29%;flex:none}#speech{flex:1;position:relative;padding:14px;background:#fffcf1;border:2px solid #57472e;border-radius:20px;box-shadow:0 4px #c99e6238;line-height:1.6}#speech:before{content:'';position:absolute;top:48%;left:-8px;background:inherit;width:12px;height:12px;border-left:2px solid #57472e;border-bottom:2px solid #57472e;transform:rotate(45deg)}
+#status{font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+nav button,.row.fill button{flex:1;padding:4px 2px}nav button{background:#ffdf87;border-color:#c89743;box-shadow:0 4px #b88737;color:#583618;font-size:21px;min-height:55px}nav button.active,.primary{background:#b94224;color:#fff8da;box-shadow:0 3px #792c20;border-color:#862e16}
+#actions{display:grid;gap:12px;text-align:center;font-size:14px}small{font-size:12px}dialog{width:min(94%,510px);border:2px solid #826144;border-radius:22px;color:inherit;background:#fff8e7;padding:16px;max-height:90svh}dialog::backdrop{background:#0a2625a8}dialog h3{color:#a43b21;margin:15px 0 6px;font-size:16px}dialog .item{display:flex;justify-content:space-between;align-items:center;width:100%;margin:8px 0;text-align:left}dialog p{font-size:14px;font-weight:500}input{width:60%;font:inherit;padding:10px}table{width:100%;text-align:center;font-size:14px;border-collapse:collapse}td,th{padding:7px 1px;border-bottom:1px solid #d6bb88}td button{width:100%}.win{animation:pop .4s;color:#b7421e}
+@media(max-aspect-ratio: 11/10),(max-width:690px) and (orientation:portrait){
+header{height:48px;padding:0 9px}header button{min-height:32px;padding:3px 7px;font-size:13px}#user{max-width:6em}
+main{display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:calc(100svh - 50px);padding:0 10px 10px}
+#left,section{width:min(94vw,calc(100svh - 370px),590px);min-width:min(94vw,290px)}section{width:min(96vw,590px);gap:9px;display:contents}
+#head,#talk,#status,nav,#actions{width:min(94vw,590px)}#head{order:-2;display:flex;align-items:center;gap:9px;justify-content:center}#talk{order:-1;min-height:83px}#speech{font-size:14px;padding:7px 10px;line-height:1.4}#sage{width:76px}h2{font-size:19px}.chapter{font-size:13px}.power{margin:2px 0 9px;font-size:13px}.label{margin:0;font-size:12px}.power strong{font-size:17px}nav button{min-height:43px;font-size:18px}#actions{gap:8px}#actions button{min-height:35px;font-size:13px}#status{font-size:13px}
+}
+@media(max-height:715px) and (orientation:portrait){#sage{width:54px}#talk{min-height:58px}#speech{font-size:13px}main{gap:5px}#left{width:min(94vw,calc(100svh - 324px))}#actions button{min-height:31px}h2{font-size:17px}}
+@media(max-height:560px) and (orientation:landscape){header{height:40px}header button,button{min-height:29px;font-size:12px}h1,h2{font-size:17px}main{padding:0 12px 9px;gap:3%;min-height:0}#left{width:min(45vw,100svh - 110px);min-width:211px}section,#actions{gap:7px}#sage{width:58px}#speech{padding:6px;font-size:13px;line-height:1.35}#head{display:flex;gap:8px;align-items:center}.label,.chapter,#status,.power{font-size:12px;margin:1px 0}.power strong{font-size:14px}nav button{min-height:34px;font-size:16px}}
+@media(max-aspect-ratio:11/10){
+ #left{min-width:0;width:min(94vw,calc(100svh - 411px),590px)}
+ #status{margin-top:5px}
+}
+@media(orientation:portrait) and (max-height:715px){
+ #left{width:min(94vw,calc(100svh - 380px))}
+ #speech{padding:5px 9px;line-height:1.32}
+ nav button{min-height:36px}
+}
+@media(orientation:portrait) and (max-height:620px){
+ header{height:38px}header button{font-size:11px;min-height:27px;padding:2px 5px}header .row{gap:4px}
+ #left{width:min(94vw,calc(100svh - 332px))}
+ #talk{min-height:52px}#sage{width:45px}#speech{font-size:12px}#head h2{font-size:15px}
+ .label span{padding:1px 5px}.power{margin-bottom:4px}main{gap:4px}#actions button{padding:2px;font-size:12px;min-height:28px}
+}
+#actions{min-height:92px;align-content:start} @media(orientation:portrait){#actions{min-height:78px}}@media(max-height:715px){#actions{min-height:70px}}@media(max-height:620px){#actions{min-height:64px}}
+</style>
+<svg id="hills" viewBox="0 0 1200 500" preserveAspectRatio="none"><circle cx="1030" cy="230" r="112" fill="#ec9469"/><path d="M0 204L90 147 360 345 730 374 989 254 1156 170 1200 210V500H0" fill="#b5c8ad"/><path d="M0 310L135 227 527 460 833 418 1200 267V500H0" fill="#739f8c"/><path d="M0 370Q240 460 510 462T1200 330V500H0" fill="#376f65"/><path d="M810 214h230m-100-22h180M0 270h184m-66 22h155" stroke="#fff6db" stroke-width="15" stroke-linecap="round"/></svg>
+<header><h1>オセロ仙人の道場</h1><div class="row"><button id="user"></button><button id="sound"></button><button onclick="menu()">道場 ☰</button></div></header>
+<main><div id="left"><div class="label"><span id="count"></span><span id="turn"></span></div><div class="power">黒 <strong id="mb"></strong><div class="bar"><i id="bb"></i></div>置ける数<div class="bar"><i id="bw"></i></div><strong id="mw"></strong> 白</div><div id="board"></div></div>
+<section><div id="head"><div class="chapter" id="chapter"></div><h2 id="title"></h2></div>
+<div id="talk">
+<svg id="sage" viewBox="0 0 140 148" fill="#fffbed" stroke="#483420" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="71" cy="81" r="63" fill="#edaa4c" stroke="none"/>
+<path d="M15 141L11 64C-9 34 30 18 29 44Q28 55 17 49L22 141Z" fill="#a56232"/>
+<path d="M29 136Q30 96 71 94Q119 92 127 136Q70 151 29 136" fill="#167666"/>
+<path d="M48 107L82 144M110 105L64 144" stroke="#ffce6a" stroke-width="9"/>
+<circle cx="77" cy="16" r="13" fill="#575047"/><path d="M66 23H88" stroke="#c44328" stroke-width="8"/>
+<path d="M34 66Q26 21 75 21T118 66C136 54 138 91 116 87Q107 112 75 111T34 87C14 90 14 55 34 66" fill="#ffc18a"/>
+<path d="M34 74Q20 91 40 108Q43 125 61 129L58 136Q98 138 108 115Q128 102 117 76Q98 93 75 88T34 74"/>
+<g fill="#ee8263" stroke="none"><ellipse cx="48" cy="80" rx="10" ry="6"/><ellipse cx="102" cy="80" rx="10" ry="6"/></g>
+<path d="M34 58Q49 38 65 54Q54 65 34 58M116 58Q101 38 85 54Q96 65 116 58"/>
+<g id="eyes" stroke-width="5"></g><ellipse id="mouth" cx="75" cy="98" rx="10" ry="8" fill="#c64a36"/>
+<path d="M75 81C55 63 52 93 32 88Q49 110 75 93Q100 110 118 88C98 93 95 63 75 81"/>
+<ellipse cx="75" cy="79" rx="10" ry="7" fill="#f89c64"/><path d="M69 41q6-3 12 0M69 35q6-3 12 0" stroke="#d19161" stroke-width="2"/>
+<rect x="7" y="103" width="22" height="21" rx="9" fill="#ffc18a"/><circle cx="114" cy="123" r="15" fill="#203733"/><path d="M105 120q2-7 10-7" stroke="#82908a"/>
+</svg>
+<div id="speech" aria-live="polite"></div></div>
+<div id="status"></div><nav id="choices"></nav><div id="actions"></div></section></main>
+<dialog id="modal"><div class="row"><h2 id="mt"></h2><button onclick="closeBox()">閉じる ×</button></div><div id="body"></div></dialog>
+<script>
+const games=[[[37,43,26,29,21,19,12,22,42,20,23,4,51,13,14,11,30,31,15,25,38,59,5,47,44,53,46,39,45,49,41,52,56,33,2,3,18,34,54,57,55,7,60,63,10,6,17,61,24,32,50,1],[[-2,9,0,48,16,40,58,8,-1,62],[0,48,58,40,8,16,9,0,-1,62],[4,58,16,48,40,9,0,8,-1,62],[-8,40,58,16,48,9,0,8,-1,62]]],[[37,43,18,38,46,20,45,29,13,26,21,22,39,10,31,5,44,23,4,11,17,52,25,24,51,19,32,34,53,40,33,60,61,2,16,3,30,50,59,42,12,58,41,47,55,15,48,62,7,14,54,63],[[-10,1,0,6,8,49,9,-1,56,57],[22,6,8,0,49,1,9,57,56],[-26,9,0,49,1,8,56,-1,6,-1,57]]],[[37,45,19,34,43,38,39,31,23,20,12,29,18,44,30,4,5,26,47,51,46,21,52,10,50,11,22,60,59,61,2,42,41,13,33,53,3,40,25,16,58,32,17,57,24,9,14,55,54,7,1,63],[[4,8,0,62,15,6,49,56,48],[-10,49,56,62,48,15,6,8,0],[-22,48,62,0,8,6,15,49,56],[18,62,15,0,8,56,49,6,-1,48]]],[[19,18,26,20,37,34,11,44,29,38,47,12,33,45,51,52,21,32,10,58,17,2,60,24,46,54,3,22,14,5,23,39,4,53,9,15,31,16,41,1,0,6,63,13,61,48,50,62,7,49,30,59,40,42,56,57],[[14,55,43,8,25],[28,43,8,25,-1,55],[20,8,43,55,25],[24,25,8,43,-1,55]]],[[44,43,26,45,51,58,52,53,59,37,61,17,25,20,50,42,34,24,46,47,13,18,33,41,30,38,40,12,10,11,29,3,2,23,39,21,32,19,60,22,31,5,4,16,57,48,49,54,56,1,15,9],[[6,8,0,14,7,6,55,62,63],[10,55,63,62,7,0,8,6,14],[20,14,7,6,55,0,-1,8,-1,62,63],[2,62,7,0,8,6,14,-1,55,63]]],[[19,34,42,50,49,48,37,21,43,20,33,26,41,51,18,17,57,32,13,58,25,40,10,2,59,29,24,38,56,52,46,12,9,1,11,4,39,44,61,3,16,30,45,54,55,53,23,47,62,22,60,63],[[8,5,6,8,0,15,31,14,7],[22,14,31,5,6,7,15,0,-1,8],[16,6,31,5,7,15,14,8,0],[14,15,31,0,7,5,8,14,6]]],[[37,29,18,44,21,22,52,13,30,45,46,43,42,53,38,26,19,60,20,23,33,50,5,11,58,40,34,41,61,10,32,12,51,59,25,39,47,31,4,24,2,3,17,16,9,54,62,6,63,48,55,1,49,56,0,57],[[-6,7,8,15,14],[0,14,7,15,-1,8],[-6,15,8,7,14],[4,8,-1,7,-1,14,15]]],[[19,34,45,20,26,11,33,37,29,44,13,42,52,17,50,32,43,51,25,53,41,18,12,30,10,24,60,59,40,2,22,4,46,47,39,31,5,38,58,61,3,21,23,49,16,8,9,14,54,48,55,1,62,63,0,57],[[2,15,7,6,-1,56],[-8,56,15,7,6],[-4,6,15,56,-1,7]]],[[37,29,21,45,43,13,19,10,20,42,38,44,52,53,18,11,2,59,60,3,50,47,31,58,4,61,46,34,33,25,5,30,41,40,23,12,16,22,26,24,32,17,39,6,51,15,57,14,8,56,49,48],[[0,7,0,9,1,55,54,62,63],[2,9,0,1,-1,7,-1,54,55,63,62],[-6,55,63,9,0,1,54,7,-1,62],[-12,54,63,7,55,62,0,9,1]]],[[19,18,17,11,20,43,44,13,4,3,42,5,12,51,14,22,6,7,58,49,26,25,33,40,10,52,24,9,21,8,30,34,16,32,60,29,37,31,38,39,23,41,1,45,46,54,63,2,47,55,48,59,0,62],[[-22,57,15,50,56,61,53],[-14,53,15,61,50,56,57],[18,15,57,56,50,61,53],[-18,50,15,61,53,-1,57,56],[-14,61,15,50,53,-1,57,56]]]];
+const lessons=[
+['ナナメのワナ','左上をすぐ白にとられず、さいごに勝てる手は？ 下のフチも見てみい。','カドのナナメとなりを「X打ち」とよぶぞ。白がナナメに黒をはさめるか、先にたしかめよう！',
+'４まい返した黒が、白の足場に！ 左上からナナメにはさまれたぞ。','すぐにはカドをわたさんが、白に下のフチを先にとられる。さいごは同じ数じゃ。','下のフチを先におさえた！ 左上をすぐにわたさず、あとでとられても４まい多くのこるぞ。','左をいそぐと、白が下のフチに入る。黒が先にそこをとったらどうじゃ？'],
+['フチの落とし穴','上のフチに２つのあき。どちらからなら、左上のカドをねらえるかな？','カドのすぐとなりは「C打ち」。カドからフチにそって、はさめる石をさがすのじゃ。','左上から黒１まいを白がはさむ。フチでもすぐに返されてしまうのう。','右上の黒につないだぞ。白が左に来たら、今度は黒が左上からはさめる！','白がナナメに黒をはさんで左上へ。こんどは右上の黒のとなりを見てみい。'],
+['よくばり注意','６まいと１まい、どっちがよいかな？ 白の置ける数をへらそう。','今いくつ返せるかと、つぎにどこへ置けるか。２つをくらべるのじゃ。','白に左上をわたしても、まだ勝てるぞ。もっと白の行き先をへらせるかな？','６まいも返したが、白は５か所に置ける。左下のカドまでとられたぞ！','５まい返すと白が４か所に。右下のあきを先に白に使われたのう。','たった１まいで白の行き先は２か所に。黒は７か所もあるぞ。つぎは左上じゃ！'],
+['まんなか割り','返した石のまわりに、あきがない手はどれ？ まんなかに注目じゃ。','「中割り」は、石にかこまれた石を返すワザ。外がわに黒のカベを作らずにすむぞ。','８まい返すと、まんなかのあきは白のもの。白にさいごの手もわたすぞ。','中の１まいだけを返したぞ。左のあきに白をさそい、さいごは黒が２回つづけて置ける！','左のフチから４まい。白がまんなかに入ると、さいごは白の番になるぞ。','これも１まいで、黒の２回れんぞく！ まんなかから始めると、あと２まい黒がふえるぞ。'],
+['白い５まいのひみつ','上の白５まいをまとめてねらおう。右上を白にあげてもよいぞ。','フチの白が５まい、片がわによった形が「ウイング」。カドをあげて、すきまに入りこむのじゃ。','８まい返しても左上は白に。上の白５まいをはさむ場所がなくなるぞ。','右下のやりとりで白に右上もとられた。先に上のすきまをねらってみい。','右上をあげて、その左に黒！ 白に返されず、左上から白５まいをひっくり返したぞ。','右上をあげたあと、左上はとれたな。白５まいをはさむ黒が上にほしいのう。'],
+['二つのカドをねらえ','右上のナナメを黒でつないでから、上の白のとなりをせめてみよう。','「ストナー」は２つのカドをねらうワザ。ナナメをつなぎ、フチをせめて、白にどちらを守るかえらばせるぞ。','先にフチをせめても、白がとなりから返す。ナナメに黒のしかけがないのう。','左上を守るために白がフチを返すと、ナナメの黒まで白に！ そこを右上からはさむのじゃ。','おしい！ 上に黒をならべたが、白が右上からまとめてはさんだぞ。','左上はとれたが、右上は白に。ナナメのしかけなら、両方とも黒にできるぞ。'],
+['白が２回お休み','白の行き先はたった１つ。そこをふさいで、黒が３回つづけて置けるかな？','置ける場所がないとパス。あいてのさいごの１か所を先に使うと、もう一度自分の番じゃ。','カドを先にとっても、白は左に置けるぞ。白の行き先を先にふさごう。','白に右上をわたして、あとで黒が２回。おしい、同じ数じゃ！','白が左のフチに入ってきたぞ。そこに黒が置いたらどうなるかな？','白の行き先をゼロにしたぞ！ 右上をとってまたパス。３回れんぞくでぎゃくてんじゃ！'],
+['さいごの１手','右上に３マス、左下に１マス。白が置けない左下を、さいごにのこすには？','ふたりで交代すると、２マスなら後の人、３マスなら先の人がしめくくる。パスがあると順番もかわるぞ。','右上の３マスを黒・白・黒でしめた！ 白はパス。左下も黒がとって２まい勝ちじゃ。','左下を先に使うと、右上の３マスは白から。さいごの１手も白になるぞ。','右上からでも、そこは白が置けない場所じゃ。白が置ける場所を先につぶそう。'],
+['カドをあげる勇気','左上を白にあげてみよう。すぐとなりに入りこめば、何がおきるかな？','キケンなX打ちも、カドをあげたあとにねらいがあれば大ワザになる。白のつぎの手まで読むのじゃ。','右上を先にとると、白は左上へ。白が上のすきまにも入れて、同じ数になるぞ。','左上をあげたら、その右にもぐりこむ！ 白がパスして右上も黒。２まい勝ちじゃ！','右下を白にとらせても、上のフチに入りこむ前に左上まで白にとられるぞ。','同じナナメでも右下では、白にまだ置く場所がある。左上のすきまを使うのじゃ。'],
+['仙人の卒業試験','白の行き先を２つにしぼり、左下のカドをねらうのじゃ。どこから始める？','手の多さ、返されない石、さいごの順番。１つの数字にたよらず、白の立場でも考えてみよう。','左下のとなりをうめると、白に右のフチと左下をとられるぞ。','白に右のフチをとられたぞ。あとで左下をとっても、さいごは白が１４まい多いのじゃ。','７まい返しても白は２か所だけ。白が下に来たら左下からはさんで、カギの石をふやせたぞ！','白が右のフチへ。黒がパスして、白がつづけて左下もとったぞ。','白の行き先が４つのこったのう。右のフチを先にとられ、さいごに黒はパスじゃ。']
+];
+const $=id=>document.getElementById(id), ABC='ABCDE', corners=[0,7,56,63], color=c=>c===1?'黒':'白', pos=i=>i<0?'パス':'abcdefgh'[i%8]+(1+(i>>3));
+const chapters=['カドのワナ','ちょっとだけ取る','フチのコンボ','パスのまほう','さいごのしれん'];
+function flips(p,i,c){
+ if(!Number.isInteger(i)||i<0||i>63||p[i])return [];
+ const all=[];
+ for(const d of [-9,-8,-7,-1,1,7,8,9]){
+  let j=i,run=[];
+  while(Math.abs((j+d)%8-j%8)<=1){
+   j+=d;
+   if(p[j]===-c)run.push(j);
+   else{if(p[j]===c)all.push(...run);break}
+  }
+ }
+ return all
+}
+function moves(p,c){return p.flatMap((v,i)=>!v&&flips(p,i,c).length?[i]:[])}
+function step(p,i,c){
+ const f=flips(p,i,c);
+ if(i===-1?!moves(p,-c).length||moves(p,c).length:!f.length)throw Error('illegal '+i);
+ const q=p.slice();if(i>=0)for(let j of [i,...f])q[j]=c;
+ return {p:q,f,i,c}
+}
+function locks(p){
+ let set=new Set;
+ for(let i of corners)if(p[i])for(let d of [i%8?-1:1,i>8?-8:8])
+ for(let j=0;j<8&&p[i+d*j]===p[i];j++)set.add(i+d*j);
+ return set
+}
+
+function solve(p,c,a=-65,z=65){
+
+ let m=moves(p,c);
+ if(!m.length)return moves(p,-c).length?-solve(p,-c,-z,-a):c*p.reduce((a,b)=>a+b);
+ for(let i of m){
+  a=Math.max(a,-solve(step(p,i,c).p,-c,-z,-a));if(a>=z)break
+ }
+ return a
+}
+function validate([h,L],k){
+ let p=Array(64).fill(0),c=1;p[27]=p[36]=-1;p[28]=p[35]=1;
+ for(let a of h){p=step(p,a,c).p;c=-c}
+ if(c!==1||L.length+3!==lessons[k].length||new Set(L.map(l=>l[1])).size!==L.length)throw Error('data');
+ if(solve(p,1)!==Math.max(...L.map(l=>l[0])))throw Error("best");
+ for(let [s,...l] of L){
+  let q=p,t=1;
+  for(let i of l){q=step(q,i,t).p;t=-t;if(s!==t*solve(q,t))throw Error('line')}
+  if(moves(q,1).length||moves(q,-1).length||q.reduce((a,b)=>a+b)!==s)throw Error('result')
+ }
+ return p
+}
+const starts=games.map((g,k)=>{try{return validate(g,k)}catch(e){console.error(k,e);return null}});
+let db={users:[{name:'弟子１',records:{},stage:0}],id:0,mute:false},persist=true;
+const key='dojo87.v1';
+try{let d=JSON.parse(localStorage.getItem(key));if(d?.users?.[d.id]?.records)db=d}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{persist=false}}
+const me=()=>db.users[db.id], medal=r=>['','🥇','🥈','🥉'][r.medal||0];
+let trial=[],k,L,r,sel,frames,idx,end,timer,playing,done,review,best,ctx;
+function audio(){
+ try{if(!db.mute){ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}}catch{}
+}
+function sound(a,b,d=.08,delay=0,type='sine'){
+ if(!ctx||db.mute)return;
+ let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
+ g.gain.setValueAtTime(.115,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d)
+}
+function mute(){ $('sound').textContent=db.mute?'音 ×':'音 ♪'}
+$('sound').onclick=()=>{db.mute=!db.mute;mute();audio();sound(580,730);save()};
+function pause(){clearTimeout(timer);playing=false}
+function start(i,practice=false){
+ pause();if(!starts[i])i=starts.findIndex(Boolean);
+ if(i<0){$('speech').textContent='ただいま点けん中じゃ。';return}
+ k=i;L=games[k][1];best=Math.max(...L.map(l=>l[0]));
+ me().stage=k;r=me().records[k]??={tried:[],seen:[]};
+ if(!practice)trial=[];review=!!r.medal&&!practice;sel=-1;idx=0;end=0;done=false;frames=[{p:starts[k]}];
+ $('user').textContent=me().name;$('chapter').textContent='第'+(1+(k>>1))+'章 ・ '+(1+(k>>1))+'-'+(1+k%2);$('title').textContent=lessons[k][0];save();render()
+}
+const grade=j=>k===0&&j===0?'×':L[j][0]===best?'◎':L[j][0]>=0?'○':L[j][0]>=-6?'△':'×';
+function pick(j){
+ pause();audio();sel=j;done=false;idx=0;frames.length=1;
+ for(let i of L[j].slice(1))frames.push(step(frames.at(-1).p,i,frames.length%2?1:-1));
+ end=Math.min(frames.length-1,[3,3,3,5,5,5,5,5,5,3][k]);
+ if(r.medal&&!trial.includes(j))trial.push(j);if(!r.medal&&!(r.medal?trial:r.tried).includes(j)){r.tried.push(j);save()}
+ run()
+}
+function run(){
+ audio();pause();if(idx===end)idx=0;
+ playing=true;advance()
+}
+function advance(){
+ idx++;let {i,c}=frames[idx];
+ if(i<0)sound(370,240,.3);
+ else{sound(760,120,.062,0,'triangle');sound(260,670,.14,.13);if(c===-1&&corners.includes(i))sound(300,64,.47,.1,'triangle')}
+ render(true);
+ timer=setTimeout(()=>{if(idx===end)finish();else advance()},i<0||corners.includes(i)?1190:840)
+}
+function finish(){
+ pause();
+ if(!done){
+  done=true;
+  if(!r.seen.includes(sel))r.seen.push(sel);
+  if(grade(sel)==='◎'){
+   if(!r.medal)r.medal=Math.min(3,Math.max(1,r.tried.length));
+   review=true;[523,659,784,1047].forEach((v,i)=>sound(v,v,.35,i*.09,'triangle'))
+  }
+  save()
+ }
+ render()
+}
+function seek(n){pause();idx=n;if(idx===end)finish();else render()}
+function toggle(){if(playing){pause();render()}else run()}
+function extend(){end=frames.length-1;run()}
+const btn=(label,fn,cl='',disabled=false)=>'<button class="'+cl+'" onclick="'+fn+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+const row=(...a)=>'<div class="row fill">'+a.join('')+'</div>';
+function comment(f){
+ const {i,c,p}=f;
+ if(i<0)return color(c)+'は置けるところがない！ '+color(-c)+'がもう一度じゃ。';
+ if(k===5&&sel===1&&idx<=5)return ['','右上からのナナメが黒でつながったぞ。','白は右のフチへ。ナナメはまだ黒じゃ。','上の白にくっつけた！ 左上をねらうぞ。','白がフチを守ると、ナナメまで白に！','そこで右上じゃ！'][idx];
+ if(k===4&&sel===2&&idx===3)return '白のあいだにもぐった！ 左上を見てみい。';
+ if(!moves(p,-c).length&&moves(p,c).length)return color(-c)+'の行き先がゼロじゃ！';
+ if(corners.includes(i))return color(c)+'が'+(i<8?'上':'下')+'の'+(i%8?'右':'左')+'のカドをとったぞ！';
+ if(idx===1)return f.f.length+'まい返した！ 白の行き先は'+moves(p,-1).length+'か所じゃ。';
+ return color(c)+'が'+f.f.length+'まい返したぞ。'+(moves(p,-c).length?'つぎは'+color(-c)+'の番じゃ。':'これでおしまいじゃ。')
+}
+function render(anim=false){
+ const fr=frames[idx],{p,i,c,f}=fr,b=moves(p,1),w=moves(p,-1),turn=idx%2?-1:1,legal=turn===1?b:w,locked=locks(p),over=!b.length&&!w.length,initial=sel<0,result=done&&idx===end&&!playing,good=!initial&&grade(sel)==='◎',danger=c===-1&&corners.includes(i),show=!idx;
+ const B=p.filter(x=>x===1).length,W=p.filter(x=>x===-1).length;
+ $('mb').textContent=b.length;$('mw').textContent=w.length;
+ $('bb').style.width=100*b.length/Math.max(8,b.length,w.length)+'%';$('bw').style.width=100*w.length/Math.max(8,b.length,w.length)+'%';
+ $('turn').textContent=over?'おわり':color(turn)+(legal.length?'の番':'はパス');
+ $('count').textContent='● '+B+'　○ '+W+(idx?'　'+color(c)+' '+pos(i):'　あなたは黒');
+ $('board').innerHTML=p.map((v,a)=>{
+ let j=L.findIndex(l=>l[1]===a),mark=j>=0&&(review||(r.medal?trial:r.tried).includes(j)),choice=show&&j>=0,hit=i===a;
+ return '<button aria-label="'+pos(a)+(choice?' '+ABC[j]:v?color(v):'')+'" class="cell '+(legal.includes(a)?'dot ':'')+(anim&&hit&&(corners.includes(i)||idx===1&&good)?'burst '+(danger?'bad':''):'')+'" '+(choice?'onclick="pick('+j+')"':'disabled')+'>'+
+ (v?'<span style="--old:'+(v===1?'#fff':'#172020')+'" class="stone '+(v===1?'':'white ')+(locked.has(a)?'locked ':'')+(hit?'last '+(danger?'danger ':'')+(anim?'place ':''):anim&&f?.includes(a)?'flip':'')+'"></span>':choice?'<span class="badge">'+ABC[j]+(mark?'<small>'+grade(j)+'</small>':'')+'</span>':'')+'</button>'
+ }).join('');
+ $('eyes').innerHTML='<path fill="none" d="'+(result&&good?'M44 72q7-11 14 0M92 72q7-11 14 0':danger||result&&!good?'M50 65v6M100 65v6':'M44 69l13 1M93 70l13-1')+'"/>';
+ $('mouth').setAttribute('ry',result&&good?13:danger?10:5);
+ $('speech').textContent=result?lessons[k][3+sel]:idx?comment(fr):lessons[k][1];
+ $('status').innerHTML='<span class="'+(result&&good?'win':'')+'">'+(result?ABC[sel]+' '+grade(sel)+' '+(good?'おみごと！'+medal(r):grade(sel)==='○'?'よい手じゃ':grade(sel)==='△'?'おしい！':'ワナじゃ！'):initial?review?'ほかの手も見てみよう':'● 黒をどこに置く？':ABC[sel]+' の未来　'+idx+' / '+end)+'</span><span>'+(review?'研究 '+r.seen.length+'/'+L.length+(r.seen.length===L.length?' 🔍':''):initial?'光る文字をタップ':'白も本気じゃ')+'</span>';
+ $('choices').innerHTML=L.map((l,j)=>btn(ABC[j]+(review||(r.medal?trial:r.tried).includes(j)&&j!==sel||result&&j===sel?' '+grade(j):''),'pick('+j+')',j===sel?'active':'',!initial&&!result)).join('');
+ let controls=initial?'':row(btn('最初','seek(0)'),btn('◀ 戻る','seek(idx-1)','',!idx),btn(playing?'Ⅱ とめる':idx===end?'↻ もう１回':'▶ 再生','toggle()'),btn('進む ▶','seek(idx+1)','',idx===end));
+ let next=btn(k===9?'道場へ':'つぎの問 ▶','nextStage()','primary');
+ $('actions').innerHTML=controls+(initial||result?review?row(btn('見くらべ','compare()'),...(!initial&&end<frames.length-1?[btn('さいごまで','extend()')]:[]),next):initial?row(btn('あそび方','help()'),btn('問をえらぶ','menu()'),btn('ひでん書','book()')):row(...(end<frames.length-1?[btn('さいごまで','extend()')]:[]),btn('もういちど考える','start(k,true)','primary')):'')
+}
+function nextStage(){if(k===9)menu();else start(k+1)}
+function closeBox(){$('modal').close()}
+function box(title,html){if(playing){pause();render()}$('mt').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
+function menu(){
+ box('道場　'+Object.values(me().records).filter(x=>x.medal).length+' / 10',row(btn('あそび方','help()'),btn('ひでん書','book()'),btn('弟子をかえる','users()'))+chapters.map((t,a)=>'<h3>第'+(a+1)+'章　'+t+'</h3>'+[2*a,2*a+1].map(j=>{
+ let rec=me().records[j]||{};return btn('<span>'+(a+1)+'-'+(1+j%2)+'　'+lessons[j][0]+'</span><span>'+(starts[j]?medal(rec)+(rec.seen?.length===games[j][1].length?' 🔍':''):'点けん中')+'</span>','closeBox();start('+j+')','item',!starts[j])
+ }).join('')).join('')+btn('この問をもう一度とく','closeBox();trial=[];start(k,true)','item')+'<p>メダルは初めてといたときのものじゃ。</p>')
+}
+function book(){box('仙人のひでん書',lessons.map((l,j)=>me().records[j]?.medal?'<h3>'+l[0]+'</h3><p>'+l[2]+'</p>'+btn('もう一度とく','closeBox();trial=[];start('+j+',true)','item'):'<h3>🔒 '+l[0]+'</h3>').join(''))}
+function help(){box('あそび方','<h3>● きみは黒じゃ</h3><p>光る文字か、下のボタンをえらぼう。小さな点は置けるマス。カギはカドからフチにつながる、もう返されない石じゃ。</p><h3>白も黒も本気で打つぞ</h3><p>さいごに黒が白より何まい多いかでくらべるぞ。まず見どころまで進むよ。つづきは「さいごまで」で見られるぞ。</p><h3>◎ 最高　○ よい手　△ おしい　× ワナ</h3><p>◎を見つけるまで、ちがう手を１つ、２つ、３つ以上ためすと、順に🥇🥈🥉じゃ。すべての未来を見ると 🔍 研究のあかし！</p><h3>道場 ☰</h3><p>ほかの問やひでん書はここから。きろくはこのブラウザにのこるぞ。</p>'+btn('道場へ','menu()','item'))}
+function compare(){
+ let html='<p>最初の１手のすぐあとと、さいごの石の数じゃ。文字をおすと、もう一度見られるぞ。</p><table><tr><th>手</th><th>返す</th><th>置ける数<br>黒 / 白</th><th>カギ<br>黒 / 白</th><th>さいご<br>黒 / 白</th></tr>';
+ L.forEach(([s,...l],j)=>{
+ let {p,f}=step(starts[k],l[0],1),q=starts[k],ls=[...locks(p)];
+ l.forEach((i,a)=>q=step(q,i,a%2?-1:1).p);
+ let pair=a=>a.filter(v=>v===1).length+' / '+a.filter(v=>v===-1).length;
+ html+='<tr><td>'+btn(ABC[j]+grade(j),'closeBox();pick('+j+')')+'</td><td>'+f.length+'</td><td>'+moves(p,1).length+' / '+moves(p,-1).length+'</td><td>'+pair(ls.map(i=>p[i]))+'</td><td>'+pair(q)+'</td></tr>'
+ });box('未来を見くらべる',html+'</table><h3>'+lessons[k][0]+'</h3><p>'+lessons[k][2]+'</p>'+btn('最初の形にもどる','closeBox();start(k)','item'))
+}
+function users(){
+ box('弟子をえらぶ',db.users.map((u,j)=>btn('','change('+j+')','item')).join('')+'<form id="add"><input required maxlength="8" placeholder="なまえ（８文字）"> <button>弟子を追加</button></form><p>'+(persist?'きろくはこのブラウザにのこるぞ。':'このブラウザではきろくをのこせないぞ。')+'</p>');
+ document.querySelectorAll('#body .item').forEach((el,j)=>el.textContent=(j===db.id?'● ':'')+db.users[j].name);
+ $('add').onsubmit=e=>{e.preventDefault();let name=e.target.elements[0].value.trim();if(name){db.users.push({name,stage:0,records:{}});change(db.users.length-1)}}
+}
+function change(j){db.id=j;closeBox();start(me().stage)}
+$('user').onclick=users;mute();save();start(me().stage)
+</script></html>
