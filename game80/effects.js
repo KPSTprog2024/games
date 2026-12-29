@@ -1,6 +1,6 @@
 import {random,clamp,glow,ease} from './sky.js';
-export const LEAD=1.12, HIT=1.54;
-const SLOW_SECONDS=.30, RATE=.25;
+export const LEAD=1.62, HIT=1.54, REVEAL=8.46;
+const SLOW_SECONDS=.80, RATE=.25;
 const DELAY=SLOW_SECONDS*(1-RATE);
 
 // Map real seconds to the common clock for the flight, debris and effects.
@@ -127,22 +127,21 @@ export function weather(c,w,t,time,seed){
   firework(c,-R*.21,456,t-2.17,175,'#ffb647',seed);
   firework(c,R*.24,532,t-2.54,143,'#ff3555',seed+1);
   firework(c,0,401,t-3.04,224,'#ffab44',seed+5);
-  firework(c,-R*.36,281,t-4.93,R*.226,'#ff6b47',seed+3);
-  firework(c,R*.33,283,t-5.27,R*.24,'#ffb550',seed+4);
-  if(t>=7) {
-    const u=(t-7)%6;
+  firework(c,-R*.36,281,t-8.46,R*.226,'#ff6b47',seed+3);
+  firework(c,R*.33,283,t-8.81,R*.24,'#ffb550',seed+4);
+  if(t>=REVEAL+1.75) {
+    const u=(t-REVEAL-1.75)%6;
     firework(c,-R*.36,302,u-.68,R*.193,'#fc9c53',seed);
     firework(c,R*.35,271,u-1.45,R*.22,'#ff6657',seed+2);
   }
-  // Powder from the take-off and landing.
-  for(const start of [0,4.34]){
-    const a=(t-start)/.63;
-    if(a<0||a>1)continue;
+  // Powder kicked up on landing.
+  if(t>=4.34&&t<4.97){
+    const a=(t-4.34)/.63;
     c.save();c.fillStyle='#fffaf2';
     for(const [x,y,s,k] of rays.slice(0,86)){
       c.globalAlpha=(1-a)*.83;
       c.beginPath();
-      c.arc(x*(105+a*209),(start<1?806:649)+a*(a*143-158*s)+y*29,(1-a)*(2+k*6),0,tau);
+      c.arc(x*(105+a*209),649+a*(a*143-158*s)+y*29,(1-a)*(2+k*6),0,tau);
       c.fill();
     }
     c.restore();
@@ -186,13 +185,13 @@ export function soundTrack(){
       ctx.resume();wind();tone(148,.06,LEAD-.04,.17,230,'triangle');
       tone(415,LEAD,.51,.155,1250);
       tone(295,LEAD+.59,.87,.135,1480,'triangle');
-      for(const t of [HIT,2.17,2.54,3.04,4.93,5.27]){
+      for(const t of [HIT,2.17,2.54,3.04,8.46,8.81]){
         tone(141,cue(t),.72,.44,34);
         for(let i=0;i<20;i++)tone(2300+r()*1900,cue(t)+r()*.34,.1,.017,600,'triangle');
       }
       tone(228,cue(4.3),.33,.29,60);
       tone(1047,cue(4.34),.73,.16);tone(1319,cue(4.46),.6,.09);
-      [523,587,784,880,1047,1568].forEach((n,i)=>tone(n,cue(5.2+i*.23),1.63,.146));
+      [523,587,784,880,1047,1568].forEach((n,i)=>tone(n,cue(7.24+i*.23),1.63,.146));
     }
   };
 }

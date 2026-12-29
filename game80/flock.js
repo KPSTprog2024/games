@@ -24,7 +24,7 @@ function field() {
     }
   });
   const points=candidates.sort((a,b)=>a.dist-b.dist).slice(0,2027);
-  const last=points.filter(p=>Math.abs(p.x+5)<.2).sort((a,b)=>b.z-a.z)[0];
+  const last=points.filter(p=>Math.abs(p.x-13.4)<.25).sort((a,b)=>b.z-a.z)[0];
   return {last,others:points.filter(p=>p!==last)};
 }
 
