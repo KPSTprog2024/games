@@ -1,5 +1,5 @@
 // Independent practice sets. Only the grade ranges and skills follow the public outline.
-import {cards,byChar,shuffled,day,kana} from './study.js?v=4';
+import {cards,byChar,shuffled,day,kana,variant,variantIds} from './study.js?v=5';
 
 export const kinds={read:'よみ',write:'書きとり',count:'画数',order:'書きじゅん',radical:'部首',ending:'送りがな',opposite:'反対のことば',same:'同じよみ'};
 export const courses=[10,9,8,7,6,5];
@@ -257,11 +257,11 @@ function make(type,pool,used,top){
     return task(c.ch,c.ch,[c.name,...others.slice(0,2)],'「'+c.glyph+'」が 部首だよ。');
   }
   if(type==='write'){
-    const c=choose(pool,used.size%2===0);
+    const c=variant(choose(pool,used.size%2===0).ch,pick(variantIds));
     const possible=pool.filter(x=>x.ch!==c.ch&&x.reading!==c.reading&&
       !kana(x.on+'・'+x.kun).split('・').some(y=>y.startsWith(c.reading)));
     const near=shuffled(possible).sort((a,b)=>Number(b.name===c.name)-Number(a.name===c.name)||Math.abs(a.n-c.n)-Math.abs(b.n-c.n));
-    return task(c.ch,c.reading,[c.ch,near[0].ch,pick(near.slice(1,12)).ch]);
+    return {...task(c.ch,c.reading,[c.ch,near[0].ch,pick(near.slice(1,12)).ch]),variant:c.variant};
   }
   const c=choose(pool.filter(x=>x.n>=3&&(type==='count'||x.n<=10)));
   if(type==='order'){

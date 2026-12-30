@@ -1,5 +1,5 @@
-import {byChar,day} from './study.js?v=4';
-import {courses,range,round,retry,kinds,record,correct,score} from './challenge.js?v=4';
+import {byChar,day,variant} from './study.js?v=5';
+import {courses,range,round,retry,kinds,record,correct,score} from './challenge.js?v=5';
 import {animate} from './pen.js';
 
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -35,7 +35,7 @@ export function challengeUI({main,btn,icon,wrap,dialog,save,render}){
   }
   function prompt(q,answer=false){
     const c=byChar[q.ch];
-    if(q.type==='write')return '<div class="sentence">'+wrap(c,answer)+'</div>';
+    if(q.type==='write')return '<div class="sentence">'+wrap(variant(q.ch,q.variant),answer)+'</div>';
     if(q.type==='count'||q.type==='order'||q.type==='radical')return visual(c);
     return '<div class="word">'+(q.type==='same'?safe(q.prompt).replace(q.ch,'<mark>'+q.ch+'</mark>'):safe(q.prompt))+'</div>';
   }
