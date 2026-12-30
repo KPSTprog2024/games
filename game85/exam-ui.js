@@ -1,5 +1,5 @@
-import {byChar,day} from './study.js?v=2';
-import {courses,range,round,retry,kinds,record,correct,score} from './challenge.js';
+import {byChar,day} from './study.js?v=4';
+import {courses,range,round,retry,kinds,record,correct,score} from './challenge.js?v=4';
 import {animate} from './pen.js';
 
 const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -23,7 +23,7 @@ export function challengeUI({main,btn,icon,wrap,dialog,save,render}){
       return btn('ex-start'+n,'<b>'+n+'級</b><span>小'+(11-n)+'まで ・ '+range(n).length+'字<small>'+past+'</small></span><strong>'+(pending?'つづき '+(r.index+1)+'/10':'挑戦する')+icon('next')+'</strong>','course');
     }).join('');
     return '<div class="examIntro">'+icon('medal')+'<h2>級別チャレンジ</h2><p>漢検の級をめやすに、10問に挑戦！<br>8問できたら クリアだよ。</p></div>'+
-      '<div class="courses">'+rows+'</div><p class="muted">よみ・書きとり・書きじゅん・画数<br>8級は 部首・送りがな・反対のことば・同じよみも！</p>'+
+      '<div class="courses">'+rows+'</div><p class="muted">よみ・書きとり・書きじゅん・画数<br>8〜5級は 部首・送りがな・反対のことば・同じよみも！</p>'+
       '<p class="muted">オリジナルの三たく練習です。<br>公式の検定や合否判定ではありません。</p>'+btn('ex-info','出題のしくみ・出典');
   }
   function progress(r){
