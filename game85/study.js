@@ -2,9 +2,10 @@ import {grades} from './data/grades.js?v=4';
 import {phrases} from './data/phrases.js?v=4';
 import {parts} from './data/parts.js?v=4';
 import g1 from './data/g1.js';
-import g2 from './data/g2.js';
-import g3 from './data/g3.js';
-import g4 from './data/g4.js';
+import g2 from './data/g2.js?v=5';
+import g3 from './data/g3.js?v=5';
+import g4 from './data/g4.js?v=5';
+import contexts from './data/variants.js';
 import g5 from './data/g5.js';
 import g6 from './data/g6.js';
 import p1 from './data/paths1.js';
@@ -22,10 +23,35 @@ export const cards=grades.flatMap((letters,i)=>{
     const [,on,kun,line,word,yomi]=rows.get(ch).split('|');
     const [before,reading,after]=line.split(/[【】]/);
     const paths=drawings[i][ch];
-    return {ch,grade:i+1,on,kun,before,reading,after,word,yomi,paths,n:paths.length,...parts[ch]};
+    const p=phrases[ch];
+    const phrase=p?{...p,start:(before+reading+after).indexOf(p.yomi)}:null;
+    return {ch,variant:0,phrase,grade:i+1,on,kun,before,reading,after,word,yomi,paths,n:paths.length,...parts[ch]};
   });
 });
 export const byChar=Object.fromEntries(cards.map(c=>[c.ch,c]));
+// Keep the original question at index 0 for existing logs and unfinished exams.
+// All three contexts share one character record, including its stroke data.
+export const variantIds=[0,1,2];
+function inContext(c,id,template,phrase,offset,reading){
+  const [prefix,suffix]=template.split('*');
+  const yomi=phrase?.yomi||reading;
+  return {...c,variant:id,phrase:phrase?{...phrase,start:prefix.length}:null,
+    before:prefix+yomi.slice(0,offset),reading,after:yomi.slice(offset+reading.length)+suffix+'。'};
+}
+const questions=Object.fromEntries(contexts.trim().split('\n').map(row=>{
+  const [ch,marked,second,third]=row.split('|');
+  const c=byChar[ch], [prefix,reading]=marked.split(/[【】]/);
+  return [ch,[c,
+    inContext(c,1,second,{word:c.word,yomi:c.yomi},prefix.length,reading),
+    inContext(c,2,third,c.phrase,c.phrase?c.before.length-c.phrase.start:0,c.reading)]];
+}));
+export function variant(ch,id=0){
+  return questions[ch]?.[id]||byChar[ch];
+}
+export function upcoming(state,ch){
+  const prev=state.log[ch];
+  return variant(ch,prev?((prev.variant??0)+1)%variantIds.length:0);
+}
 export const intervals=[1,3,7,14,30,60];
 export const blank=()=>({grades:[...levels],goal:30,log:{},days:{},awards:[],queue:[],session:'',pace:1});
 export const stable=r=>r?.gap>=7;
@@ -84,9 +110,10 @@ export function mark(state,ch,ok,today=day()){
   if(old.due>today)return false;
   recoverToday(state,today);
   const gap=ok?intervals[Math.min(intervals.indexOf(old.gap)+1,intervals.length-1)]:0;
-  state.log[ch]={hit:old.hit+Number(ok),miss:old.miss+Number(!ok),gap,last:today,due:today+(gap||1)};
+  const id=upcoming(state,ch).variant;
+  state.log[ch]={variant:id,hit:old.hit+Number(ok),miss:old.miss+Number(!ok),gap,last:today,due:today+(gap||1)};
   const stats=state.days[today]??={hit:0,miss:0,items:[]};
-  stats.items.push([ch,ok]);
+  stats.items.push(id?[ch,ok,id]:[ch,ok]);
   stats[ok?'hit':'miss']++;
   state.queue=state.queue.filter(x=>x!==ch);
   return true;

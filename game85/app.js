@@ -1,8 +1,7 @@
-import {challengeUI} from './exam-ui.js?v=4';
-import {cards,byChar,levels,day,mark,count,blank,stable,weak,start,match,streak,awards,counsel,recoverToday,results} from './study.js?v=4';
+import {challengeUI} from './exam-ui.js?v=5';
+import {cards,byChar,levels,day,mark,count,blank,stable,weak,start,match,streak,awards,counsel,recoverToday,results,variant,variantIds,upcoming} from './study.js?v=5';
 import {directoryKey,playerKey,directory,icons,withName,storage} from './profiles.js';
 import {pairs} from './data/pairs.js?v=4';
-import {phrases} from './data/phrases.js?v=4';
 import {pad,animate} from './pen.js';
 
 const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
@@ -51,7 +50,8 @@ function rollover(){
 people=readPeople();
 loadPlayer(people.active);
 const todayCount=()=>count(saved.days[day()]);
-const current=()=>byChar[study||saved.queue[0]];
+let studyVariant=0;
+const current=()=>study?variant(study,studyVariant):upcoming(saved,saved.queue[0]);
 function dashboard(){
   const user=people.players[playerId];
   $('#who .nickname').textContent=user.name;
@@ -74,10 +74,10 @@ function wrap(c,answer){
 }
 function sentence(c,answer){
   if(!answer)return c.before+'<mark>'+c.reading+'</mark>'+c.after;
-  const p=phrases[c.ch];
+  const p=c.phrase;
   if(!p)return c.before+'<mark>'+c.ch+'</mark>'+c.after;
   const line=c.before+c.reading+c.after;
-  return line.replace(p.yomi,'<ruby>'+p.word.replace(c.ch,'<mark>'+c.ch+'</mark>')+'<rt>'+p.yomi+'</rt></ruby>');
+  return line.slice(0,p.start)+'<ruby>'+p.word.replace(c.ch,'<mark>'+c.ch+'</mark>')+'<rt>'+p.yomi+'</rt></ruby>'+line.slice(p.start+p.yomi.length);
 }
 function drawing(id,d=''){
   return '<svg class="sheet" id="'+id+'" viewBox="0 0 109 109" aria-label="手書きのマス">'+d+'</svg>';
@@ -122,9 +122,9 @@ function learn(c){
     '<h2 class="sentence">'+wrap(c,true)+'</h2>'+
     '<div class="compare">'+model+(trace?hand:mine)+'</div>'+steps+
     '<div class="data"><div><b>音</b>'+(c.on||'—')+'</div><div><b>訓</b>'+(c.kun.replaceAll('.','‧')||'—')+'</div>'+
-    '<div><b>部首</b>'+c.glyph+'（'+c.name+'）</div><div><b>ことば</b>'+c.word+'（'+c.yomi+'）</div></div>'+differences(c)+
+    '<div><b>部首</b>'+c.glyph+'（'+c.name+'）</div><div>'+(c.variant===1?'<b>別の文</b>'+sentence(byChar[c.ch],true):'<b>ことば</b>'+c.word+'（'+c.yomi+'）')+'</div></div>'+differences(c)+
     '<div class="row follow"><span>'+(study?'きろくは 変わらないよ':'思い出せたかな？')+'</span><div>'+extra+'</div></div>'+
-    '<div class="actions">'+(study?btn('repeat',icon('again')+'もう一回','big mutedBtn')+(reviewRun.length?btn('nextReview','つぎの問題 '+icon('next'),'big primary'):btn('leave','一らんへ','big primary')):
+    '<div class="actions">'+(study?btn('repeat',icon('again')+'別の文で','big mutedBtn')+(reviewRun.length?btn('nextReview','つぎの問題 '+icon('next'),'big primary'):btn('leave','一らんへ','big primary')):
       btn('miss',icon('moon')+'もう少し','big mutedBtn')+btn('hit',icon('star')+'思い出せた！','big primary'))+'</div></section>';
   if(trace)pen=pad($('#trace'),shadow,()=>{});
   const range=$('.player input');
@@ -191,7 +191,7 @@ function historyPanel(){
   if(!all.length)return heading+'<p class="muted">クエストで「思い出せた！」か「もう少し」を<br>えらぶと、ここに かん字が ならぶよ。</p>'+btn('practice','クエストへ '+icon('next'),'big mutedBtn');
   const filters=[['all','ぜんぶ'],['hit','思い出せた'],['miss','もう少し']].map(([k,label])=>
     '<button data-do="outcome-'+k+'" aria-pressed="'+(outcome===k)+'">'+(k==='all'?'':icon(k==='hit'?'star':'moon'))+label+' '+results(saved,recordDay,k).length+'</button>').join('');
-  const letters=shown.map(([ch,ok])=>'<button data-do="show'+ch+'" class="'+(ok?'hit':'miss')+'" aria-label="'+ch+'、'+(ok?'思い出せた':'もう少し')+'">'+ch+icon(ok?'star':'moon')+'</button>').join('');
+  const letters=shown.map(([ch,ok,id=0])=>'<button data-do="show'+id+ch+'" class="'+(ok?'hit':'miss')+'" aria-label="'+ch+'、'+(ok?'思い出せた':'もう少し')+'">'+ch+icon(ok?'star':'moon')+'</button>').join('');
   return heading+'<div class="chips outcomes">'+filters+'</div>'+
     (letters?'<div class="tiles history">'+letters+'</div><p class="muted">字をおすと、文と お手本が 見られるよ。</p>'+
     btn('recallDay',icon('again')+'この'+shown.length+'字を もう一度','big mutedBtn')+
@@ -225,7 +225,7 @@ function catalog(){
 function tiles(){
   const shown=cards.filter(c=>(!filter||c.grade===filter)&&(tab!=='weak'||weak(saved.log[c.ch]))&&match(c,query));
   if(tab==='weak')shown.sort((a,b)=>saved.log[b.ch].miss-saved.log[a.ch].miss);
-  document.querySelectorAll('.chips button').forEach((el,i)=>el.setAttribute('aria-pressed',filter===i));
+  document.querySelectorAll('.gradeFilter button').forEach((el,i)=>el.setAttribute('aria-pressed',filter===i));
   const size=24;
   page=Math.max(0,Math.min(page,Math.ceil(shown.length/size)-1));
   $('#tiles').innerHTML='<div class="row pager"><span>'+shown.length+'字</span><div><button data-do="prev" '+(!page?'disabled':'')+' aria-label="前">'+icon('back')+'</button> '+(shown.length?page+1:0)+' / '+Math.ceil(shown.length/size)+' <button data-do="next" '+((page+1)*size>=shown.length?'disabled':'')+' aria-label="次">'+icon('next')+'</button></div></div>'+
@@ -237,14 +237,15 @@ function dialog(title,body){
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;
 }
-function show(ch){
-  const c=byChar[ch],r=saved.log[ch];
+function show(ch,id=0){
+  const c=variant(ch,id),r=saved.log[ch];
+  const tabs=variantIds.map(i=>'<button data-do="show'+i+ch+'" aria-pressed="'+(i===id)+'">例文 '+(i+1)+'</button>').join('');
   const related=cards.filter(x=>x.ch!==ch&&x.name===c.name&&x.glyph===c.glyph).slice(0,6);
-  dialog(c.grade+'年生　'+c.n+'画','<div class="lookup">'+drawing('sample',c.paths.map(d=>'<path d="'+d+'"/>').join(''))+'<div><b>'+c.ch+'　'+(phrases[c.ch]?.word||c.kun.split("・").find(k=>k.startsWith(c.reading+"."))?.replace(".","")||c.reading)+'</b><p>'+c.glyph+'（'+c.name+'）</p><p>'+c.word+'（'+c.yomi+'）</p></div></div>'+
-    '<p>音　'+(c.on||'—')+'<br>訓　'+(c.kun.replaceAll('.','‧')||'—')+'</p><p>'+sentence(c,true)+'</p>'+
+  dialog(c.grade+'年生　'+c.n+'画','<div class="lookup">'+drawing('sample',c.paths.map(d=>'<path d="'+d+'"/>').join(''))+'<div><b>'+c.ch+'　'+(byChar[ch].phrase?.word||c.kun.split("・").find(k=>k.startsWith(byChar[ch].reading+"."))?.replace(".","")||byChar[ch].reading)+'</b><p>'+c.glyph+'（'+c.name+'）</p><p>'+c.word+'（'+c.yomi+'）</p></div></div>'+
+    '<p>音　'+(c.on||'—')+'<br>訓　'+(c.kun.replaceAll('.','‧')||'—')+'</p><div class="chips">'+tabs+'</div><p>'+sentence(c,true)+'</p>'+
     differences(c)+(related.length?'<div class="related">同じ部首　'+related.map(x=>btn('show'+x.ch,x.ch)).join('')+'</div>':'')+
     '<p>思い出せた '+(r?.hit||0)+'回　もう少し '+(r?.miss||0)+'回</p>'+
-    btn('view'+ch,'書きじゅんを見る','big primary')+btn('try'+ch,'この問題にチャレンジ','big mutedBtn')+'<small>ここでの自主練習は、学習記録に加えません。</small>');
+    btn('view'+id+ch,'書きじゅんを見る','big primary')+btn('try'+id+ch,'この問題にチャレンジ','big mutedBtn')+'<small>ここでの自主練習は、学習記録に加えません。</small>');
 }
 function players(){
   people=readPeople();
@@ -318,10 +319,10 @@ function action(a){
   if(a.startsWith('ex-'))return exam.action(a.slice(3));
   if(a.startsWith('pick-'))return switchTo({...readPeople(),active:+a.slice(5)});
   if(a.startsWith('outcome-')){outcome=a.slice(8);stats();return}
-  if(a.startsWith('show'))return show(a.slice(4));
+  if(a.startsWith('show'))return show(a.at(-1),Number(a.slice(4,-1)));
   if(a.startsWith('filter')){filter=+a.slice(6);page=0;tiles();return}
   if(a.startsWith('view')||a.startsWith('try')){
-    modal.close();reviewRun=[];study=a.at(-1);fresh();revealed=a.startsWith('view');render();window.scrollTo(0,0);return;
+    modal.close();reviewRun=[];study=a.at(-1);studyVariant=Number(a.at(-2))||0;fresh();revealed=a.startsWith('view');render();window.scrollTo(0,0);return;
   }
   if(a.startsWith('level')){
     const g=+a.slice(5),gs=prefs.grades;
@@ -336,10 +337,10 @@ function action(a){
     case 'addUser':editUser(null);break;
     case 'write':writing=!writing;render();break;
     case 'recallDay':
-      reviewRun=results(saved,recordDay,outcome).map(([ch])=>ch);
+      reviewRun=results(saved,recordDay,outcome);
       // Continue into the first voluntary review.
     case 'nextReview':
-      study=reviewRun.shift();fresh();render();window.scrollTo(0,0);break;
+      [study,,studyVariant=0]=reviewRun.shift();fresh();render();window.scrollTo(0,0);break;
     case 'reveal':if(!revealed&&current()){revealed=true;render()}break;
     case 'undo':pen?.undo();break;
     case 'clear':case 'cleanTrace':pen?.clear();break;
@@ -354,7 +355,7 @@ function action(a){
     case 'practice':case 'stats':case 'all':changeTab(a);break;
     case 'next':page++;tiles();break;
     case 'prev':page--;tiles();break;
-    case 'repeat':fresh();render();break;
+    case 'repeat':studyVariant=(studyVariant+1)%variantIds.length;fresh();render();window.scrollTo(0,0);break;
     case 'leave':study=null;reviewRun=[];fresh();render();window.scrollTo(0,0);break;
     case 'config':prefs={grades:[...saved.grades],goal:saved.goal};config();break;
     case 'apply':

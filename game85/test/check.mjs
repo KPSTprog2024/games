@@ -95,7 +95,7 @@ assert.equal(mark(original,three,true,500),true);
 assert.deepEqual(results(original,500),[[one,true],[two,false],[three,true]]);
 assert.equal(mark(original,two,true,501),true);
 assert.deepEqual(results(original,500,'miss'),[[two,false]]);
-assert.deepEqual(results(original,501),[[two,true]]);
+assert.deepEqual(results(original,501),[[two,true,1]]);
 assert.equal(results(state,10).length,1026);
 const memory=new Map();
 const local=storage(()=>({getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)}));
