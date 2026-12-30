@@ -370,3 +370,13 @@ dialog .feedback{text-align:center}
  .examHistory button{border-radius:8px}
 }
 
+
+/* Three grades per row keep the six buttons readable on small phones. */
+.chips.gradeGrid,.chips.gradeFilter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gradeFilter button:first-child{grid-column:1/-1}
+.gradeGrid button,.gradeFilter button{min-height:44px}
+#inside h3 small{font-size:13px;font-weight:500}
+@media(min-width:580px){
+  .chips.gradeFilter{grid-template-columns:1.6fr repeat(6,1fr)}
+  .gradeFilter button:first-child{grid-column:auto}
+}

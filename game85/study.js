@@ -1,13 +1,20 @@
-import {grades} from './data/grades.js';
-import {parts} from './data/parts.js';
+import {grades} from './data/grades.js?v=4';
+import {phrases} from './data/phrases.js?v=4';
+import {parts} from './data/parts.js?v=4';
 import g1 from './data/g1.js';
 import g2 from './data/g2.js';
 import g3 from './data/g3.js';
+import g4 from './data/g4.js';
+import g5 from './data/g5.js';
+import g6 from './data/g6.js';
 import p1 from './data/paths1.js';
 import p2 from './data/paths2.js';
 import p3 from './data/paths3.js';
+import p4 from './data/paths4.js';
+import p5 from './data/paths5.js';
+import p6 from './data/paths6.js';
 
-export const books=[g1,g2,g3], drawings=[p1,p2,p3];
+export const books=[g1,g2,g3,g4,g5,g6], drawings=[p1,p2,p3,p4,p5,p6];
 export const levels=grades.map((_,i)=>i+1);
 export const cards=grades.flatMap((letters,i)=>{
   const rows=new Map(books[i].trim().split('\n').map(row=>[row[0],row]));
@@ -94,7 +101,7 @@ export function awards(state){
 export const kana=s=>s.normalize('NFKC').replace(/[ァ-ヶ]/g,m=>String.fromCodePoint(m.codePointAt(0)-96)).replace(/[.\s]/g,'');
 export function match(c,query){
   const q=kana(query);
-  return [c.ch,c.on,c.kun,c.word,c.yomi,c.reading,c.name,c.glyph].some(s=>kana(s).includes(q));
+  return [c.ch,c.on,c.kun,c.word,c.yomi,c.reading,c.name,c.glyph,phrases[c.ch]?.word||'',phrases[c.ch]?.yomi||''].some(s=>kana(s).includes(q));
 }
 export function counsel(state){
   const rows=cards.filter(c=>state.log[c.ch]);

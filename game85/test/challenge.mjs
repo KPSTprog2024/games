@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {blank,byChar,start} from '../study.js?v=2';
+import {blank,byChar,start} from '../study.js?v=4';
 import {banks,range,round,correct,retry,score,record} from '../challenge.js';
-for(const [level,count] of [[10,80],[9,240],[8,440]]) {
+for(const [level,count] of [[10,80],[9,240],[8,440],[7,642],[6,835],[5,1026]]) {
   const chars=new Set(range(level).map(c=>c.ch));
   assert.equal(chars.size,count);
   const check=s=>{for(const ch of String(s))if(/[一-龠]/.test(ch))assert.ok(chars.has(ch),level+'級 '+ch)};
   for(const row of banks.readings)if(chars.has(row.ch))check(row.word);
-  if(level===8)check(JSON.stringify(banks));
+  if(level===5)check(JSON.stringify(banks));
   for(let k=0;k<200;k++){
     const s=blank();start(s);
     const snapshot=JSON.stringify(s);
@@ -14,8 +14,9 @@ for(const [level,count] of [[10,80],[9,240],[8,440]]) {
     s.exam={runs:{[level]:r},best:{},last:{}};
     assert.equal(r.qs.length,10);
     assert.equal(new Set(r.qs.map(q=>q.ch)).size,10);
+    assert.ok(r.qs.filter(q=>byChar[q.ch].grade===11-level).length>=4);
     const types=r.qs.map(q=>q.type);
-    assert.equal(new Set(types).size,level===8?8:4);
+    assert.equal(new Set(types).size,level<=8?8:4);
     for(const q of r.qs){
       assert.ok(chars.has(q.ch));check(q.prompt);q.options.forEach(check);
       assert.equal(new Set(q.options).size,3);

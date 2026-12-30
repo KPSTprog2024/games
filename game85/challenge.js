@@ -1,8 +1,8 @@
 // Independent practice sets. Only the grade ranges and skills follow the public outline.
-import {cards,byChar,shuffled,day,kana} from './study.js?v=2';
+import {cards,byChar,shuffled,day,kana} from './study.js?v=4';
 
 export const kinds={read:'よみ',write:'書きとり',count:'画数',order:'書きじゅん',radical:'部首',ending:'送りがな',opposite:'反対のことば',same:'同じよみ'};
-export const courses=[10,9,8];
+export const courses=[10,9,8,7,6,5];
 export const range=level=>cards.filter(c=>c.grade<=11-level);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // Each reading task has two purpose-written near misses. Use words in range only.
@@ -97,6 +97,55 @@ const readings=`
 宿題 しゅくだい しゅくたい しゅうだい
 植物 しょくぶつ しょくもの しょくもつ
 自転車 じてんしゃ じでんしゃ じてんじゃ
+愛情 あいじょう あいしょう あじょう
+印刷 いんさつ いんざつ いんせつ
+茨城県 いばらきけん いばらぎけん いはらきけん
+栃木県 とちぎけん とちきけん とぎけん
+機械 きかい きけい きがい
+給食 きゅうしょく きゅしょく きゅうじき
+協力 きょうりょく きょりょく きょうりき
+競争 きょうそう きょうぞう きょそう
+健康 けんこう けんこ けんごう
+祝日 しゅくじつ しゅくにち しゅくひ
+実験 じっけん じつけん じっげん
+松林 まつばやし まつはやし しょうばやし
+初雪 はつゆき はじめゆき しょゆき
+冷水 れいすい れいずい ひやすい
+努力 どりょく どりき どりょっく
+目標 もくひょう もくびょう めひょう
+飛行機 ひこうき ひこき ひごうき
+圧力 あつりょく あつりき あっりょく
+衛星 えいせい えせい えいしょう
+往復 おうふく おうぷく おふく
+価格 かかく かがく かっく
+規則 きそく きぞく ぎそく
+義務 ぎむ ぎゅむ ぎぶ
+逆転 ぎゃくてん ぎゃくでん ぎゃってん
+平均 へいきん へいぎん へいくん
+金属 きんぞく きんそく かねぞく
+酸素 さんそ さんす さんぞ
+授業 じゅぎょう じゅうぎょう じゅきょう
+税金 ぜいきん せいきん ぜいぎん
+貯金 ちょきん ちょうきん ちょぎん
+肥料 ひりょう ひりょ ひんりょう
+木綿 もめん きめん もくめん
+輸出 ゆしゅつ ゆうしゅつ ゆしゅう
+宇宙 うちゅう うじゅう うちゅ
+延長 えんちょう えんじょう えんちょ
+危険 きけん きげん ぎけん
+呼吸 こきゅう こきゅ こうきゅう
+警察 けいさつ けいざつ けいせつ
+劇場 げきじょう げきしょう げきじょ
+厳重 げんじゅう げんちょう けんじゅう
+裁判 さいばん さいはん ざいばん
+雑誌 ざっし ざつし ざっじ
+磁石 じしゃく じせき ししゃく
+収入 しゅうにゅう しゅにゅう しゅうにゅ
+蒸気 じょうき じょき しょうき
+心臓 しんぞう しんそう しんぞ
+誕生日 たんじょうび たんしょうび たんじょうひ
+展覧会 てんらんかい てんかんかい でんらんかい
+翌日 よくじつ よくにち よっじつ
 `.trim().split('\n').map(line=>{
   const [word,...choices]=line.split(' ');
   const chars=[...word].filter(ch=>byChar[ch]);
@@ -104,6 +153,12 @@ const readings=`
   return {ch,word,choices};
 });
 const opposites=[
+  ['浅い','深い','遠い','広い'],['低い','高い','丸い','細い'],['最初','最後','最高','最近'],
+  ['成功','失敗','努力','成長'],['貸す','借りる','使う','教える'],['増える','減る','余る','残る'],
+  ['許可','禁止','規則','条件'],['賛成','反対','意見','感想'],['原因','結果','理由','予定'],
+  ['簡単','複雑','単純','大切'],['危険','安全','注意','安心'],['表','裏','横','底'],
+  ['閉める','開ける','止める','下げる'],['縮小','拡大','延長','変化'],
+
   ['重い','軽い','短い','速い'],['太い','細い','短い','近い'],['長い','短い','細い','近い'],
   ['暑い','寒い','暗い','弱い'],['古い','新しい','楽しい','明るい'],['明るい','暗い','黒い','深い'],
   ['勝つ','負ける','投げる','打つ'],['始まる','終わる','決まる','集まる'],['前','後ろ','右','横'],
@@ -111,6 +166,13 @@ const opposites=[
   ['入る','出る','登る','進む'],['多い','少ない','小さい','軽い'],['上','下','右','中']
 ];
 const endings=[
+  ['あさい','浅い','浅さい','浅あい'],['つづく','続く','続づく','続つく'],
+  ['えらぶ','選ぶ','選らぶ','選ぶる'],['やける','焼ける','焼る','焼やける'],
+  ['けわしい','険しい','険い','険わしい'],['うつす','移す','移つす','移うす'],
+  ['ふせぐ','防ぐ','防せぐ','防ふぐ'],['たしかめる','確かめる','確める','確しかめる'],
+  ['きびしい','厳しい','厳い','厳びしい'],['あぶない','危ない','危い','危ぶない'],
+  ['おぎなう','補う','補なう','補ぎなう'],['みとめる','認める','認る','認とめる'],
+
   ['かなしい','悲しい','悲い','悲なしい'],['うつくしい','美しい','美い','美くしい'],
   ['みじかい','短い','短かい','短じかい'],['おもい','重い','重もい','重おもい'],
   ['あたらしい','新しい','新らしい','新い'],['たのしい','楽しい','楽い','楽のしい'],
@@ -121,6 +183,19 @@ const endings=[
 ];
 // Target character, reading, example and three candidate words (first matches).
 const same=[
+ ['熱','ねつ','熱心','発熱','熱い','熱さ'],
+ ['低','てい','低温','低学年','低い','低さ'],
+ ['飛','ひ','飛行','飛行機','飛ぶ','飛ばす'],
+ ['冷','れい','冷水','冷気','冷たい','冷やす'],
+ ['逆','ぎゃく','逆転','逆風','逆さ','逆らう'],
+ ['金','きん','金属','貯金','お金','金物'],
+ ['増','ぞう','増加','急増','増える','増やす'],
+ ['備','び','準備','備品','備える','備え'],
+ ['縮','しゅく','縮小','短縮','縮む','縮める'],
+ ['敬','けい','敬語','尊敬','敬う','敬い'],
+ ['背','はい','背景','背後','背中','背が高い'],
+ ['閉','へい','閉会','開閉','閉じる','閉める'],
+
  ['生','せい','生活','先生','生きる','生まれる'],
  ['日','にち','日記','毎日','夕日','三日'],
  ['月','がつ','四月','六月','月曜日','月の光'],
@@ -137,8 +212,16 @@ const same=[
  ['車','しゃ','電車','自転車','車いす','車の中'],
  ['年','ねん','年中','来年','年上','年下']
 ];
-const radicals='海活池泳温漢湖港消深注湯波油洋流校村横橋根植柱板様絵細紙線組級終緑練記計語読話詩談調休何作体係仕使住他代倍指持拾打投花草茶荷苦薬葉落算答第笛等箱筆雲雪電家室安寒客宮実守宿定';
-const parts=[...new Set([...radicals].map(ch=>byChar[ch].name))];
+const radicals='焼灯浅泣漁清法満給続結約械機松梅札健借信低働伝鉄鏡録課試議説選連達折種積移混液減測招授提接検構枝桜織績絶編綿貯講謝許証識造迷快情性洗激潮源派沿樹机棒模縦縮純絹紅納操担探推税燃銅鋼針訳誠誌誕論訪認退遺海活池泳温漢湖港消深注湯波油洋流校村横橋根植柱板様絵細紙線組級終緑練記計語読話詩談調休何作体係仕使住他代倍指持拾打投花草茶荷苦薬葉落算答第笛等箱筆雲雪電家室安寒客宮実守宿定';
+// Field-specific lists include the prompt and all distractors when checking grade.
+function highest(row){
+  return Math.max(0,...[...row.join('')].map(ch=>byChar[ch]?.grade||0));
+}
+function chooseRow(rows,used,top,index){
+  const available=rows.filter(row=>!used.has(row[index][0])&&highest(row)<=top);
+  const focus=available.filter(row=>highest(row)===top);
+  return pick(focus.length?focus:available);
+}
 
 
 export const banks={readings,opposites,endings,same,radicals};
@@ -159,15 +242,17 @@ function make(type,pool,used,top){
   }
   if(type==='opposite'||type==='ending'){
     const rows=type==='opposite'?opposites:endings;
-    const [prompt,...opts]=pick(rows.filter(r=>!used.has(r[1][0])));
+    const [prompt,...opts]=chooseRow(rows,used,top,1);
     return task(opts[0][0],prompt,opts,type==='ending'?'「'+opts[0][0]+'」の あとに「'+opts[0].slice(1)+'」を 書くよ。':'「'+prompt+'」と「'+opts[0]+'」は、反対のいみだよ。');
   }
   if(type==='same'){
-    const [ch,yomi,prompt,...opts]=pick(same.filter(r=>!used.has(r[0])));
+    const [ch,yomi,prompt,...opts]=chooseRow(same,used,top,0);
     return task(ch,prompt,opts,'どちらも「'+ch+'」を「'+yomi+'」と 読むよ。');
   }
   if(type==='radical'){
-    const c=choose([...radicals].map(ch=>byChar[ch]));
+    const available=[...radicals].map(ch=>byChar[ch]).filter(c=>c.grade<=top);
+    const c=choose(available);
+    const parts=[...new Set(available.map(c=>c.name))];
     const others=shuffled(parts.filter(n=>n!==c.name));
     return task(c.ch,c.ch,[c.name,...others.slice(0,2)],'「'+c.glyph+'」が 部首だよ。');
   }
@@ -189,7 +274,7 @@ function make(type,pool,used,top){
 }
 export function round(level){
   const pool=range(level),used=new Set();
-  const types=level===8?[...plan,'radical','ending','opposite','same']:['read','read',...plan,'write','write'];
+  const types=level<=8?[...plan,'radical','ending','opposite','same']:['read','read',...plan,'write','write'];
   return {level,qs:types.map(type=>make(type,pool,used,11-level)),picks:[],index:0};
 }
 export const correct=(r,i)=>r.picks[i]===r.qs[i].answer;

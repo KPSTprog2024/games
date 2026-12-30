@@ -4,9 +4,9 @@ import {cards,levels,byChar,books,drawings,kana,match,blank,mark,stable,weak,bat
 import {grades} from '../data/grades.js';
 import {parts} from '../data/parts.js';
 import {phrases} from '../data/phrases.js';
-assert.deepEqual(grades.map(x=>x.length),[80,160,200]);
-assert.equal(new Set(grades.join('')).size,440);
-assert.equal(Object.keys(parts).length,440);
+assert.deepEqual(grades.map(x=>x.length),[80,160,200,202,193,191]);
+assert.equal(new Set(grades.join('')).size,1026);
+assert.equal(Object.keys(parts).length,1026);
 for(const [i,g] of grades.entries()){
   const rows=books[i].trim().split('\n');
   assert.deepEqual(rows.map(x=>x.split('|')[0]),[...g]);
@@ -17,7 +17,7 @@ const questions=new Set();
 for(const c of cards){
   const {ch,grade,paths,on,kun,glyph,name,word,yomi,before,reading,after}=c;
   assert.ok(grades[grade-1].includes(ch)&&glyph&&name&&word.includes(ch)&&yomi);
-  assert.ok(paths.length>0&&paths.every(d=>/^M[\d., MLHVCSQTAZlhvcsqtaz-]+$/.test(d)),ch);
+  assert.ok(paths.length>0&&paths.every(d=>/^[Mm][\d., MLHVCSQTAZlhvcsqtaz-]+$/.test(d)),ch);
   const line=before+reading+after;
   assert.match(line,/^[ぁ-んー 、。「」？！]+$/u);
   assert.match(reading,/^[ぁ-んー]+$/u);
@@ -30,7 +30,7 @@ for(const c of cards){
     assert.ok(line.indexOf(p.yomi)<=before.length&&line.indexOf(p.yomi)+p.yomi.length>=before.length+reading.length,ch);
   }
 }
-assert.equal(cards.reduce((s,c)=>s+c.n,0),3599);
+assert.equal(cards.reduce((s,c)=>s+c.n,0),9662);
 for(const g of levels){
   const s=blank();s.grades=[g];
   start(s,100);
@@ -60,11 +60,11 @@ const state=blank();
 for(const c of cards){
   for(const t of [10,11,14])mark(state,c.ch,true,t);
 }
-assert.equal(awards(state).length,11);
+assert.equal(awards(state).length,26);
 assert.deepEqual(batch(state,20),[]);
 assert.equal(batch(state,21).length,30);
 assert.equal(day(new Date(2027,0,1))-day(new Date(2026,11,31)),1);
-console.log(questions.size+' unique questions, 3599 strokes, '+Object.keys(phrases).length+' phrases, schedule tests passed');
+console.log(questions.size+' unique questions, 9662 strokes, '+Object.keys(phrases).length+' phrases, schedule tests passed');
 import {pairs} from '../data/pairs.js';
 for(const [chars,question,tip,selection] of pairs){
   assert.ok(question&&tip);
@@ -96,7 +96,7 @@ assert.deepEqual(results(original,500),[[one,true],[two,false],[three,true]]);
 assert.equal(mark(original,two,true,501),true);
 assert.deepEqual(results(original,500,'miss'),[[two,false]]);
 assert.deepEqual(results(original,501),[[two,true]]);
-assert.equal(results(state,10).length,440);
+assert.equal(results(state,10).length,1026);
 const memory=new Map();
 const local=storage(()=>({getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)}));
 assert.equal(playerKey(0),originalKey);
@@ -123,3 +123,18 @@ assert.deepEqual(JSON.parse(blocked.read(playerKey(0))),original);
 assert.deepEqual(JSON.parse(blocked.read(playerKey(1))),sibling);
 console.log('Legacy migration, daily results and independent learner storage passed');
 
+
+assert.deepEqual(levels.map(g=>cards.filter(c=>c.grade===g).reduce((n,c)=>n+c.n,0)),
+  [400,1318,1881,1995,2047,2021]);
+for (const [ch,reading] of Object.entries({媛:'えひめ',茨:'いばらき',潟:'にいがた',阪:'おおさか',滋:'しが',副:'ふくいいんちょう',臣:'だいじん',模:'きぼ',郵:'ゆうびんきょく'})){
+  assert.equal(phrases[ch].yomi,reading);
+  assert.ok(match(byChar[ch],reading));
+}
+for (const [ch,p] of Object.entries(phrases)) {
+  const c=byChar[ch];
+  assert.ok(c&&p.word.includes(ch)&&p.yomi.includes(c.reading));
+}
+const legacy={...blank(),grades:[1,2,3],queue:['雨','雪','雲'],session:day()};
+assert.ok(batch(legacy).every(ch=>byChar[ch].grade<=3));
+assert.deepEqual(legacy.queue,['雨','雪','雲']);
+console.log('Grade-specific stroke totals, phrase readings and old grade selections passed');
